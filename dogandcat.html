@@ -1,0 +1,1221 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>강아지와 고양이의 숲속 치킨 파티 v0.16</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Jua&display=swap');
+        body {
+            font-family: 'Jua', sans-serif;
+            touch-action: manipulation;
+            overflow: hidden;
+            background: #2d5a27;
+        }
+        canvas {
+            display: block;
+            margin: 0 auto;
+            background: linear-gradient(to bottom, #87ceeb, #e0f0d0);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            max-width: 100%;
+            height: auto;
+        }
+        .btn-game {
+            background: #ff9800;
+            box-shadow: 0 4px 0 #e68a00;
+            transition: all 0.1s;
+        }
+        .btn-game:active {
+            transform: translateY(4px);
+            box-shadow: none;
+        }
+        .btn-cat {
+            background: #4caf50;
+            box-shadow: 0 4px 0 #388e3c;
+        }
+        .btn-cat:active {
+            transform: translateY(4px);
+            box-shadow: none;
+        }
+        .overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(255, 255, 255, 0.98);
+            padding: 1.5rem;
+            border-radius: 2rem;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+            z-index: 100;
+            width: 90%;
+            max-width: 360px;
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center min-h-screen p-4">
+
+    <div class="text-center mb-4">
+        <h1 class="text-4xl text-white mb-2 drop-shadow-lg">🐶🐱 숲속 치킨 파티! 🍗</h1>
+        <p class="text-yellow-200 text-lg font-bold">폭탄과 새똥을 피하며 맛있는 간식과 금화를 모으세요!</p>
+    </div>
+
+    <div class="relative">
+        <canvas id="gameCanvas" width="400" height="600"></canvas>
+        
+        <!-- 실시간 스코어보드 UI -->
+        <div class="absolute top-4 left-4 flex flex-col gap-1 pointer-events-none text-sm">
+            <div class="flex gap-2">
+                <div id="p1ScoreBox" class="bg-white/90 px-3 py-1.5 rounded-full font-bold text-green-800 shadow-sm">
+                    🐶 강아지: <span id="p1Score">0</span>점
+                </div>
+                <div id="p2ScoreBox" class="bg-white/90 px-3 py-1.5 rounded-full font-bold text-emerald-700 shadow-sm hidden">
+                    🐱 고양이: <span id="p2Score">0</span>점
+                </div>
+            </div>
+            <div class="flex gap-2">
+                <div class="bg-yellow-400 px-3 py-1.5 rounded-full font-bold text-yellow-900 shadow-sm">
+                    🪙 금화: <span id="goldCount">0</span>
+                </div>
+                <div id="timerBox" class="bg-red-500 px-3 py-1.5 rounded-full font-bold text-white shadow-sm">
+                    ⏱️ <span id="timer">30</span>s
+                </div>
+            </div>
+        </div>
+
+        <!-- 버전 표시 -->
+        <div class="absolute bottom-4 right-4 bg-black/30 text-white px-2 py-1 rounded text-xs">
+            v0.16
+        </div>
+
+        <!-- 메인 메뉴 화면 -->
+        <div id="menuScreen" class="overlay">
+            <h2 class="text-3xl text-orange-600 mb-2">어디로 갈까요?</h2>
+            <p class="text-gray-500 mb-6 text-sm">원하는 게임 모드를 선택해 주세요!</p>
+            
+            <div class="flex flex-col gap-3 mb-6">
+                <button onclick="selectMode('1p_dog')" class="btn-game py-3 rounded-full text-white font-bold text-lg">1인용: 강아지 🐶</button>
+                <button onclick="selectMode('1p_cat')" class="btn-game py-3 rounded-full text-white font-bold text-lg btn-cat">1인용: 고양이 🐱</button>
+                <button onclick="selectMode('2p')" class="bg-indigo-600 hover:bg-indigo-700 py-3 rounded-full text-white font-bold text-lg shadow-md transition">2인용: 같이 하기 🐶+🐱</button>
+            </div>
+            
+            <button onclick="openShop()" class="bg-yellow-500 hover:bg-yellow-600 py-2.5 rounded-full text-yellow-950 font-bold w-full text-md border border-yellow-300">🪙 꾸미기 상점 가기</button>
+        </div>
+
+        <!-- 꾸미기 상점 화면 -->
+        <div id="shopScreen" class="overlay" style="display: none;">
+            <div class="flex justify-between items-center mb-4 border-b pb-2">
+                <h2 class="text-2xl text-yellow-600">🎨 강아지 & 고양이 꾸미기</h2>
+                <div class="bg-yellow-100 text-yellow-800 px-3 py-1 rounded-full font-bold text-sm">
+                    🪙 <span id="shopGold">0</span>
+                </div>
+            </div>
+            
+            <!-- 아이템 리스트 -->
+            <div class="flex flex-col gap-3 max-h-[280px] overflow-y-auto mb-4 p-1">
+                <!-- 아이템: 빨간 모자 -->
+                <div class="flex items-center justify-between p-2 bg-gray-50 rounded-xl border border-gray-100">
+                    <div class="flex items-center gap-2">
+                        <span class="text-3xl">👒</span>
+                        <div class="text-left">
+                            <p class="font-bold text-sm">빨간 모자</p>
+                            <p class="text-xs text-gray-400">🪙 50 Gold</p>
+                        </div>
+                    </div>
+                    <div id="itemBtn_hat"></div>
+                </div>
+
+                <!-- 아이템: 선글라스 -->
+                <div class="flex items-center justify-between p-2 bg-gray-50 rounded-xl border border-gray-100">
+                    <div class="flex items-center gap-2">
+                        <span class="text-3xl">🕶️</span>
+                        <div class="text-left">
+                            <p class="font-bold text-sm">멋쟁이 선글라스</p>
+                            <p class="text-xs text-gray-400">🪙 100 Gold</p>
+                        </div>
+                    </div>
+                    <div id="itemBtn_sunglasses"></div>
+                </div>
+
+                <!-- 아이템: 핑크 리본 -->
+                <div class="flex items-center justify-between p-2 bg-gray-50 rounded-xl border border-gray-100">
+                    <div class="flex items-center gap-2">
+                        <span class="text-3xl">🎀</span>
+                        <div class="text-left">
+                            <p class="font-bold text-sm">분홍 리본</p>
+                            <p class="text-xs text-gray-400">🪙 150 Gold</p>
+                        </div>
+                    </div>
+                    <div id="itemBtn_ribbon"></div>
+                </div>
+
+                <!-- 아이템: 황금 왕관 -->
+                <div class="flex items-center justify-between p-2 bg-gray-50 rounded-xl border border-gray-100">
+                    <div class="flex items-center gap-2">
+                        <span class="text-3xl">👑</span>
+                        <div class="text-left">
+                            <p class="font-bold text-sm">반짝 왕관</p>
+                            <p class="text-xs text-gray-400">🪙 300 Gold</p>
+                        </div>
+                    </div>
+                    <div id="itemBtn_crown"></div>
+                </div>
+            </div>
+
+            <button onclick="closeShop()" class="bg-gray-400 hover:bg-gray-500 py-2.5 rounded-full text-white font-bold w-full">뒤로 가기</button>
+        </div>
+
+        <!-- 결과 화면 -->
+        <div id="resultScreen" class="overlay" style="display: none;">
+            <h2 class="text-3xl text-orange-600 mb-2">게임 끝!</h2>
+            <div id="resultScores" class="text-left bg-gray-50 p-3 rounded-xl mb-4 text-sm flex flex-col gap-1">
+                <!-- 점수 결과들이 동적으로 들어감 -->
+            </div>
+            
+            <div class="bg-orange-50 p-3 rounded-xl mb-6">
+                <p class="text-sm text-gray-500">🏆 최고 기록</p>
+                <p class="text-2xl font-bold text-orange-500"><span id="highScore">0</span>점</p>
+            </div>
+            
+            <div class="flex gap-2">
+                <button onclick="startGame()" class="btn-game flex-1 py-3 rounded-full text-white text-md font-bold">다시 하기</button>
+                <button onclick="goToMenu()" class="bg-gray-500 hover:bg-gray-600 flex-1 py-3 rounded-full text-white text-md font-bold">메뉴로</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 모바일 조작 버튼 영역 -->
+    <div id="controlArea" class="flex justify-between items-center w-full max-w-[400px] mt-6 px-4">
+        <!-- 고양이 (2P) 모바일 제어부 (2인용에서만 활성화) -->
+        <div id="catControls" class="flex gap-4 opacity-0 pointer-events-none transition-opacity">
+            <button id="catLeftBtn" class="btn-game btn-cat w-16 h-16 rounded-full text-white text-2xl flex items-center justify-center">A</button>
+            <button id="catRightBtn" class="btn-game btn-cat w-16 h-16 rounded-full text-white text-2xl flex items-center justify-center">D</button>
+        </div>
+        <!-- 강아지 (1P) 모바일 제어부 -->
+        <div id="dogControls" class="flex gap-4 mx-auto">
+            <button id="dogLeftBtn" class="btn-game w-16 h-16 rounded-full text-white text-2xl flex items-center justify-center">◀</button>
+            <button id="dogRightBtn" class="btn-game w-16 h-16 rounded-full text-white text-2xl flex items-center justify-center">▶</button>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const p1ScoreElement = document.getElementById('p1Score');
+        const p2ScoreElement = document.getElementById('p2Score');
+        const p2ScoreBox = document.getElementById('p2ScoreBox');
+        const goldCountElement = document.getElementById('goldCount');
+        const timerElement = document.getElementById('timer');
+        const resultScreen = document.getElementById('resultScreen');
+        const resultScores = document.getElementById('resultScores');
+        const highScoreElement = document.getElementById('highScore');
+        const menuScreen = document.getElementById('menuScreen');
+        const shopScreen = document.getElementById('shopScreen');
+        const shopGoldText = document.getElementById('shopGold');
+        
+        // 모바일 버튼 바인딩용
+        const catControls = document.getElementById('catControls');
+        const dogControls = document.getElementById('dogControls');
+        
+        let gameMode = '1p_dog'; // '1p_dog', '1p_cat', '2p'
+        let gameActive = false;
+        let timeLeft = 30;
+        let frameCount = 0;
+        let items = [];
+        let activeBirds = [];
+        let activePoops = [];
+        
+        // 글로벌 재화 및 꾸미기 상태
+        let gold = 0;
+        let unlockedItems = ['none']; // 해금된 아이템 리스트
+        let equippedDog = 'none';
+        let equippedCat = 'none';
+        let inMemoryHighScore = 0;
+
+        // 상점 데이터베이스
+        const shopItems = {
+            hat: { name: '빨간 모자', cost: 50, emoji: '👒' },
+            sunglasses: { name: '멋쟁이 선글라스', cost: 100, emoji: '🕶️' },
+            ribbon: { name: '분홍 리본', cost: 150, emoji: '🎀' },
+            crown: { name: '반짝 왕관', cost: 300, emoji: '👑' }
+        };
+
+        // 로컬스토리지 도우미
+        function getSafe(key, fallback) {
+            try {
+                const val = localStorage.getItem(key);
+                if (val !== null) {
+                    if (key === 'dog_game_unlocked_items') return JSON.parse(val);
+                    return val;
+                }
+            } catch (e) {
+                console.warn("Storage blocked, using fallback", key);
+            }
+            return fallback;
+        }
+
+        function setSafe(key, val) {
+            try {
+                if (typeof val === 'object') {
+                    localStorage.setItem(key, JSON.stringify(val));
+                } else {
+                    localStorage.setItem(key, val);
+                }
+            } catch (e) {
+                console.warn("Storage block, cannot write", key);
+            }
+        }
+
+        // 오디오 시스템
+        let audioCtx = null;
+        function initAudio() {
+            try {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+            } catch (e) {
+                console.warn("Audio Context init failed:", e);
+            }
+        }
+
+        function playPositiveSound() {
+            try {
+                initAudio(); if (!audioCtx) return;
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain); gain.connect(audioCtx.destination);
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(523.25, now);
+                osc.frequency.setValueAtTime(659.25, now + 0.08);
+                osc.frequency.setValueAtTime(783.99, now + 0.16);
+                gain.gain.setValueAtTime(0.15, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+                osc.start(now); osc.stop(now + 0.3);
+            } catch (e) {}
+        }
+
+        function playCoinSound() {
+            try {
+                initAudio(); if (!audioCtx) return;
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain); gain.connect(audioCtx.destination);
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(987.77, now); // B5
+                osc.frequency.setValueAtTime(1318.51, now + 0.08); // E6
+                gain.gain.setValueAtTime(0.12, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+                osc.start(now); osc.stop(now + 0.25);
+            } catch (e) {}
+        }
+
+        function playBombSound() {
+            try {
+                initAudio(); if (!audioCtx) return;
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain); gain.connect(audioCtx.destination);
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(200, now);
+                osc.frequency.exponentialRampToValueAtTime(20, now + 0.4);
+                gain.gain.setValueAtTime(0.3, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.45);
+                osc.start(now); osc.stop(now + 0.45);
+            } catch (e) {}
+        }
+
+        function playPooSound() {
+            try {
+                initAudio(); if (!audioCtx) return;
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain); gain.connect(audioCtx.destination);
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(300, now);
+                osc.frequency.linearRampToValueAtTime(80, now + 0.35);
+                gain.gain.setValueAtTime(0.25, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
+                osc.start(now); osc.stop(now + 0.4);
+            } catch (e) {}
+        }
+
+        function playClockSound() {
+            try {
+                initAudio(); if (!audioCtx) return;
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain); gain.connect(audioCtx.destination);
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(880, now);
+                osc.frequency.setValueAtTime(1320, now + 0.08);
+                gain.gain.setValueAtTime(0.15, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+                osc.start(now); osc.stop(now + 0.35);
+            } catch (e) {}
+        }
+
+        function playGameOverSound() {
+            try {
+                initAudio(); if (!audioCtx) return;
+                const now = audioCtx.currentTime;
+                const notes = [392.00, 349.23, 311.13, 261.63];
+                notes.forEach((freq, index) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.connect(gain); gain.connect(audioCtx.destination);
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, now + index * 0.15);
+                    gain.gain.setValueAtTime(0.15, now + index * 0.15);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + index * 0.15 + 0.2);
+                    osc.start(now + index * 0.15); osc.stop(now + index * 0.15 + 0.2);
+                });
+            } catch (e) {}
+        }
+
+        // roundRect 안전 보장 패치
+        if (!CanvasRenderingContext2D.prototype.roundRect) {
+            CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
+                if (typeof r === 'undefined') r = 0;
+                if (w < 2 * r) r = w / 2;
+                if (h < 2 * r) r = h / 2;
+                this.beginPath();
+                this.moveTo(x + r, y);
+                this.arcTo(x + w, y, x + w, y + h, r);
+                this.arcTo(x + w, y + h, x, y + h, r);
+                this.arcTo(x, y + h, x, y, r);
+                this.arcTo(x, y, x + w, y, r);
+                this.closePath();
+                return this;
+            };
+        }
+
+        // 데이터 로드
+        function loadSaveData() {
+            gold = parseInt(getSafe('dog_game_gold', 0));
+            unlockedItems = getSafe('dog_game_unlocked_items', ['none']);
+            equippedDog = getSafe('dog_game_equipped_dog', 'none');
+            equippedCat = getSafe('dog_game_equipped_cat', 'none');
+            
+            goldCountElement.innerText = gold;
+        }
+        loadSaveData();
+
+        // 캐릭터 정보 선언
+        const dog = {
+            active: false,
+            x: 100,
+            y: 430,
+            width: 90,
+            height: 100,
+            speed: 8,
+            score: 0,
+            stunTimer: 0,
+            stunType: ''
+        };
+
+        const cat = {
+            active: false,
+            x: 220,
+            y: 430,
+            width: 90,
+            height: 100,
+            speed: 8,
+            score: 0,
+            stunTimer: 0,
+            stunType: ''
+        };
+
+        // 배경 오브젝트 데이터
+        const clouds = [
+            { x: 50, y: 50, s: 0.8, spd: 0.3 },
+            { x: 250, y: 100, s: 1.2, spd: 0.5 },
+            { x: 150, y: 150, s: 1.0, spd: 0.4 }
+        ];
+
+        const trees = [
+            { x: 40, y: 440, s: 1.0 },
+            { x: 120, y: 460, s: 0.8 },
+            { x: 280, y: 450, s: 1.2 },
+            { x: 360, y: 470, s: 0.9 }
+        ];
+
+        function drawForest() {
+            ctx.fillStyle = "#87ceeb";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            ctx.fillStyle = "#77af9c";
+            ctx.beginPath();
+            ctx.moveTo(0, 400); ctx.lineTo(150, 250); ctx.lineTo(300, 400); ctx.lineTo(400, 300); ctx.lineTo(400, 400); ctx.fill();
+
+            // 구름
+            clouds.forEach(c => {
+                c.x += c.spd;
+                if(c.x > 450) c.x = -80;
+                ctx.fillStyle = "white";
+                ctx.beginPath();
+                ctx.arc(c.x, c.y, 20*c.s, 0, Math.PI*2);
+                ctx.arc(c.x+15*c.s, c.y-10*c.s, 15*c.s, 0, Math.PI*2);
+                ctx.arc(c.x+30*c.s, c.y, 20*c.s, 0, Math.PI*2);
+                ctx.fill();
+            });
+
+            // 나무
+            trees.forEach(t => {
+                ctx.fillStyle = "#5d4037"; ctx.fillRect(t.x - 10, t.y, 20, 60);
+                ctx.fillStyle = "#2e7d32";
+                ctx.beginPath(); ctx.moveTo(t.x, t.y - 80 * t.s);
+                ctx.lineTo(t.x - 40 * t.s, t.y); ctx.lineTo(t.x + 40 * t.s, t.y); ctx.fill();
+            });
+
+            // 풀밭
+            ctx.fillStyle = "#4caf50";
+            ctx.fillRect(0, 500, 400, 100);
+        }
+
+        function drawChicken(x, y) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.fillStyle = "#A0522D";
+            ctx.beginPath(); ctx.ellipse(0, 0, 12, 18, Math.PI / 4, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#F5F5DC";
+            ctx.fillRect(-4, 10, 8, 12);
+            ctx.restore();
+        }
+
+        function drawBomb(x, y) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.fillStyle = "#333";
+            ctx.beginPath(); ctx.arc(0, 0, 15, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = "#8B4513"; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.moveTo(0, -15); ctx.quadraticCurveTo(10, -25, 5, -30); ctx.stroke();
+            ctx.fillStyle = "orange";
+            ctx.beginPath(); ctx.arc(5, -30, 4, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+        }
+
+        function drawPizza(x, y) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.fillStyle = "#D2B48C"; ctx.beginPath(); ctx.arc(0, 0, 16, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#F4A460"; ctx.beginPath(); ctx.arc(0, 0, 13, 0, Math.PI * 2); ctx.fill();
+            
+            ctx.fillStyle = "#B22222";
+            const toppings = [{x:-6, y:-6}, {x:0, y:-8}, {x:6, y:-6}, {x:-8, y:0}, {x:0, y:0}, {x:8, y:0}, {x:-6, y:6}, {x:0, y:8}, {x:6, y:6}];
+            toppings.forEach(top => {
+                ctx.beginPath(); ctx.arc(top.x, top.y, 2.5, 0, Math.PI * 2); ctx.fill();
+            });
+            ctx.restore();
+        }
+
+        function drawClock(x, y) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.fillStyle = "white"; ctx.strokeStyle = "#333"; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.arc(0, 0, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = "red";
+            ctx.beginPath(); ctx.arc(-10, -10, 4, 0, Math.PI * 2); ctx.arc(10, -10, 4, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = "#111"; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -8); ctx.moveTo(0, 0); ctx.lineTo(6, 2); ctx.stroke();
+            ctx.restore();
+        }
+
+        function drawCoin(x, y) {
+            ctx.save();
+            ctx.translate(x, y);
+            // 금화가 돌며 반짝이는 물리적 효과
+            const scale = 1 + Math.sin(frameCount * 0.15) * 0.15;
+            ctx.scale(scale, 1);
+            
+            ctx.fillStyle = "#FFD700";
+            ctx.strokeStyle = "#DAA520";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(0, 0, 11, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            
+            // 중앙의 사각형 심볼
+            ctx.fillStyle = "#DAA520";
+            ctx.fillRect(-3, -3, 6, 6);
+            ctx.restore();
+        }
+
+        function drawBird(bird) {
+            ctx.save();
+            ctx.translate(bird.x, bird.y);
+            if (bird.speed < 0) { ctx.scale(-1, 1); }
+            
+            ctx.fillStyle = "#2563eb";
+            ctx.beginPath(); ctx.ellipse(0, 0, 16, 12, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(10, -6, 8, 0, Math.PI * 2); ctx.fill();
+            
+            ctx.fillStyle = "#f59e0b";
+            ctx.beginPath(); ctx.moveTo(16, -9); ctx.lineTo(24, -6); ctx.lineTo(16, -3); ctx.closePath(); ctx.fill();
+            
+            ctx.fillStyle = "white";
+            ctx.beginPath(); ctx.arc(10, -8, 2, 0, Math.PI * 2); ctx.fill();
+            
+            ctx.fillStyle = "#1d4ed8";
+            ctx.beginPath();
+            const wingSwing = Math.sin(frameCount * 0.15) * 8;
+            ctx.ellipse(-2, -3, 6, 12, (wingSwing * Math.PI) / 180, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function drawPoop(x, y) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.fillStyle = "#8b5a2b";
+            ctx.beginPath();
+            ctx.moveTo(0, -10); ctx.bezierCurveTo(12, 4, 14, 8, 0, 10); ctx.bezierCurveTo(-14, 8, -12, 4, 0, -10);
+            ctx.fill();
+            ctx.fillStyle = "#a06d3b";
+            ctx.beginPath(); ctx.arc(3, 3, 3, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+        }
+
+        function drawAccessory(hx, hy, itemId) {
+            ctx.save();
+            ctx.translate(hx, hy);
+            if (itemId === 'hat') {
+                // 빨간 모자
+                ctx.fillStyle = "#E53935";
+                ctx.beginPath();
+                ctx.ellipse(0, -2, 22, 6, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.roundRect(-11, -19, 22, 17, 4);
+                ctx.fill();
+                ctx.fillStyle = "white";
+                ctx.fillRect(-11, -6, 22, 4);
+            } else if (itemId === 'sunglasses') {
+                // 선글라스
+                ctx.fillStyle = "#212121";
+                ctx.beginPath();
+                ctx.roundRect(-18, 12, 14, 10, 4);
+                ctx.roundRect(4, 12, 14, 10, 4);
+                ctx.fill();
+                ctx.strokeStyle = "#90A4AE"; ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(-18, 12); ctx.lineTo(18, 12);
+                ctx.stroke();
+            } else if (itemId === 'ribbon') {
+                // 핑크 리본
+                ctx.fillStyle = "#EC407A";
+                ctx.beginPath();
+                ctx.ellipse(-10, 5, 10, 6, Math.PI/6, 0, Math.PI*2);
+                ctx.ellipse(10, 5, 10, 6, -Math.PI/6, 0, Math.PI*2);
+                ctx.fill();
+                ctx.fillStyle = "#F8BBD0";
+                ctx.beginPath(); ctx.arc(0, 5, 4, 0, Math.PI*2); ctx.fill();
+            } else if (itemId === 'crown') {
+                // 반짝 왕관
+                ctx.fillStyle = "#FFD54F";
+                ctx.strokeStyle = "#FF8F00"; ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(-15, 0);
+                ctx.lineTo(-18, -16);
+                ctx.lineTo(-8, -8);
+                ctx.lineTo(0, -22);
+                ctx.lineTo(8, -8);
+                ctx.lineTo(18, -16);
+                ctx.lineTo(15, 0);
+                ctx.closePath();
+                ctx.fill(); ctx.stroke();
+                
+                // 보석
+                ctx.fillStyle = "#E91E63"; ctx.beginPath(); ctx.arc(0, -22, 3.5, 0, Math.PI*2); ctx.fill();
+                ctx.fillStyle = "#00E676"; ctx.beginPath(); ctx.arc(-18, -16, 2.5, 0, Math.PI*2); ctx.arc(18, -16, 2.5, 0, Math.PI*2); ctx.fill();
+            }
+            ctx.restore();
+        }
+
+        function drawDog() {
+            if (!dog.active) return;
+            const isStunned = dog.stunTimer > 0;
+            const x = dog.x;
+            const y = dog.y;
+            
+            // 몸통
+            ctx.fillStyle = isStunned ? "#A9A9A9" : "#FFA500";
+            ctx.beginPath();
+            ctx.ellipse(x + 45, y + 70, 40, 25, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 다리
+            ctx.fillRect(x + 15, y + 85, 10, 25);
+            ctx.fillRect(x + 35, y + 85, 10, 25);
+            ctx.fillRect(x + 55, y + 85, 10, 25);
+            ctx.fillRect(x + 75, y + 85, 10, 25);
+
+            // 꼬리 흔들기
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(x + 85, y + 70);
+            const tailWiggle = isStunned ? 0 : Math.sin(frameCount * 0.1) * 15;
+            ctx.quadraticCurveTo(x + 105, y + 60, x + 100 + tailWiggle, y + 40);
+            ctx.lineWidth = 10; ctx.strokeStyle = isStunned ? "#A9A9A9" : "#FFA500"; ctx.lineCap = "round"; ctx.stroke();
+            ctx.restore();
+
+            // 머리
+            ctx.fillStyle = isStunned ? "#888" : "#FFB84D";
+            ctx.beginPath(); ctx.roundRect(x + 10, y + 20, 60, 50, 20); ctx.fill();
+            
+            // 귀
+            ctx.fillStyle = "#8B4513";
+            ctx.beginPath();
+            ctx.ellipse(x + 10, y + 30, 8, 15, 0, 0, Math.PI * 2);
+            ctx.ellipse(x + 70, y + 30, 8, 15, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 눈
+            if (isStunned) {
+                ctx.strokeStyle = "black"; ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.moveTo(x+20, y+35); ctx.lineTo(x+30, y+45); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(x+30, y+35); ctx.lineTo(x+20, y+45); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(x+50, y+35); ctx.lineTo(x+60, y+45); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(x+60, y+35); ctx.lineTo(x+50, y+45); ctx.stroke();
+            } else {
+                ctx.fillStyle = "black";
+                ctx.beginPath(); ctx.arc(x + 25, y + 40, 4, 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath(); ctx.arc(x + 55, y + 40, 4, 0, Math.PI * 2); ctx.fill();
+            }
+            
+            // 코와 혀
+            ctx.fillStyle = "black"; ctx.beginPath(); ctx.arc(x + 40, y + 55, 4, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#FF69B4"; ctx.beginPath(); ctx.ellipse(x + 40, y + 65, 6, 8, 0, 0, Math.PI * 2); ctx.fill();
+
+            // 기절 머리위 연출
+            if (isStunned) {
+                ctx.fillStyle = dog.stunType === 'poop' ? "brown" : "yellow"; 
+                ctx.font = "bold 20px Jua"; ctx.textAlign = "center";
+                const msg = dog.stunType === 'poop' ? "💩 으악, 똥 범벅!" : "💫 어질어질!";
+                ctx.fillText(msg, x + 45, y - 5);
+            }
+
+            // 꾸미기 장착
+            if (equippedDog !== 'none') {
+                drawAccessory(x + 45, y + 20, equippedDog);
+            }
+        }
+
+        function drawCat() {
+            if (!cat.active) return;
+            const isStunned = cat.stunTimer > 0;
+            const x = cat.x;
+            const y = cat.y;
+            
+            // 몸통
+            ctx.fillStyle = isStunned ? "#9E9E9E" : "#ECEFF1"; // 줄무늬 고양이 기본색
+            ctx.beginPath();
+            ctx.ellipse(x + 45, y + 70, 38, 24, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 줄무늬
+            if (!isStunned) {
+                ctx.fillStyle = "#CFD8DC";
+                ctx.fillRect(x + 35, y + 54, 6, 12);
+                ctx.fillRect(x + 48, y + 52, 6, 12);
+                ctx.fillRect(x + 60, y + 55, 6, 12);
+            }
+
+            // 다리 네 개
+            ctx.fillStyle = isStunned ? "#757575" : "#CFD8DC";
+            ctx.fillRect(x + 18, y + 85, 10, 25);
+            ctx.fillRect(x + 34, y + 85, 10, 25);
+            ctx.fillRect(x + 52, y + 85, 10, 25);
+            ctx.fillRect(x + 68, y + 85, 10, 25);
+
+            // 꼬리 흔들기
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(x + 80, y + 70);
+            const tailWiggle = isStunned ? 0 : Math.sin(frameCount * 0.15) * 12;
+            ctx.quadraticCurveTo(x + 100, y + 60, x + 95 + tailWiggle, y + 35);
+            ctx.lineWidth = 6;
+            ctx.strokeStyle = isStunned ? "#9E9E9E" : "#ECEFF1";
+            ctx.lineCap = "round";
+            ctx.stroke();
+            ctx.restore();
+
+            // 머리
+            ctx.fillStyle = isStunned ? "#757575" : "#ECEFF1";
+            ctx.beginPath(); ctx.roundRect(x + 15, y + 23, 58, 47, 16); ctx.fill();
+            
+            // 뾰족한 귀
+            ctx.fillStyle = isStunned ? "#616161" : "#CFD8DC";
+            // 왼쪽 귀
+            ctx.beginPath(); ctx.moveTo(x + 18, y + 25); ctx.lineTo(x + 10, y + 5); ctx.lineTo(x + 33, y + 25); ctx.fill();
+            // 오른쪽 귀
+            ctx.beginPath(); ctx.moveTo(x + 70, y + 25); ctx.lineTo(x + 78, y + 5); ctx.lineTo(x + 55, y + 25); ctx.fill();
+
+            // 수염
+            ctx.strokeStyle = "#37474F"; ctx.lineWidth = 1.5;
+            ctx.beginPath(); ctx.moveTo(x + 20, y + 48); ctx.lineTo(x + 5, y + 46); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(x + 20, y + 53); ctx.lineTo(x + 3, y + 54); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(x + 68, y + 48); ctx.lineTo(x + 83, y + 46); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(x + 68, y + 53); ctx.lineTo(x + 85, y + 54); ctx.stroke();
+
+            // 눈
+            if (isStunned) {
+                ctx.strokeStyle = "black"; ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.moveTo(x+26, y+35); ctx.lineTo(x+34, y+43); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(x+34, y+35); ctx.lineTo(x+26, y+43); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(x+54, y+35); ctx.lineTo(x+62, y+43); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(x+62, y+35); ctx.lineTo(x+54, y+43); ctx.stroke();
+            } else {
+                ctx.fillStyle = "#AEEA00"; // 반짝이는 초록 눈
+                ctx.beginPath();
+                ctx.arc(x + 30, y + 38, 5, 0, Math.PI * 2);
+                ctx.arc(x + 58, y + 38, 5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = "black";
+                ctx.fillRect(x + 29.5, y + 34, 1, 8);
+                ctx.fillRect(x + 57.5, y + 34, 1, 8);
+            }
+            
+            // 코와 입
+            ctx.fillStyle = "#FF8A80";
+            ctx.beginPath(); ctx.moveTo(x+44, y+44); ctx.lineTo(x+41, y+41); ctx.lineTo(x+47, y+41); ctx.closePath(); ctx.fill();
+
+            // 기절 머리위 연출
+            if (isStunned) {
+                ctx.fillStyle = cat.stunType === 'poop' ? "brown" : "yellow"; 
+                ctx.font = "bold 20px Jua"; ctx.textAlign = "center";
+                const msg = cat.stunType === 'poop' ? "💩 냥무룩.. 똥 테러!" : "💫 어질어질!";
+                ctx.fillText(msg, x + 44, y - 5);
+            }
+
+            // 꾸미기 장착
+            if (equippedCat !== 'none') {
+                drawAccessory(x + 44, y + 23, equippedCat);
+            }
+        }
+
+        function update() {
+            if (!gameActive) return;
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            drawForest();
+
+            frameCount++;
+            
+            // 1. 하늘 아이템 등락 확률 설계 (치킨 45%, 금화 25%, 폭탄 25%, 피자 5% 가끔 등장)
+            if (frameCount % 45 === 0) {
+                const dropChance = Math.random();
+                let type = 'chicken';
+                if (dropChance < 0.05) {
+                    type = 'pizza';
+                } else if (dropChance < 0.30) {
+                    type = 'coin';
+                } else if (dropChance < 0.55) {
+                    type = 'bomb';
+                }
+                items.push({
+                    x: Math.random() * (canvas.width - 40) + 20,
+                    y: -30,
+                    speed: 4 + Math.random() * 2,
+                    type: type
+                });
+            }
+
+            // 2. 새 출현 빈도 관리
+            if (frameCount % 300 === 0) {
+                if (Math.random() < 0.8) {
+                    const direction = Math.random() < 0.5 ? 'left' : 'right';
+                    const willDropClock = Math.random() < 0.5;
+                    activeBirds.push({
+                        x: direction === 'left' ? -40 : canvas.width + 40,
+                        y: Math.random() * 100 + 40,
+                        speed: direction === 'left' ? 3 : -3,
+                        poopX: Math.random() * (canvas.width - 80) + 40,
+                        pooped: false,
+                        clockX: willDropClock ? Math.random() * (canvas.width - 80) + 40 : -1000,
+                        clockDropped: false
+                    });
+                }
+            }
+
+            // 3. 새 그리기 및 투하 조건 충족 검사
+            for (let i = activeBirds.length - 1; i >= 0; i--) {
+                const bird = activeBirds[i];
+                bird.x += bird.speed;
+                drawBird(bird);
+
+                if (!bird.pooped && ((bird.speed > 0 && bird.x >= bird.poopX) || (bird.speed < 0 && bird.x <= bird.poopX))) {
+                    activePoops.push({ x: bird.x, y: bird.y + 10, speed: 5 });
+                    bird.pooped = true;
+                }
+
+                if (bird.clockX !== -1000 && !bird.clockDropped && ((bird.speed > 0 && bird.x >= bird.clockX) || (bird.speed < 0 && bird.x <= bird.clockX))) {
+                    items.push({ x: bird.x, y: bird.y + 10, speed: 4, type: 'clock' });
+                    bird.clockDropped = true;
+                }
+
+                if (bird.x > canvas.width + 100 || bird.x < -100) { activeBirds.splice(i, 1); }
+            }
+
+            // 4. 새똥 충돌 판정 (Dog, Cat 각각 검사)
+            for (let i = activePoops.length - 1; i >= 0; i--) {
+                const poop = activePoops[i];
+                poop.y += poop.speed;
+                drawPoop(poop.x, poop.y);
+
+                let hit = false;
+                if (dog.active && poop.y > dog.y + 20 && poop.y < dog.y + 80 && poop.x > dog.x && poop.x < dog.x + dog.width) {
+                    if (dog.stunTimer <= 0) {
+                        dog.stunTimer = 120; // 2초 기절
+                        dog.stunType = 'poop';
+                        playPooSound();
+                    }
+                    hit = true;
+                }
+                if (cat.active && poop.y > cat.y + 20 && poop.y < cat.y + 80 && poop.x > cat.x && poop.x < cat.x + cat.width) {
+                    if (cat.stunTimer <= 0) {
+                        cat.stunTimer = 120; // 2초 기절
+                        cat.stunType = 'poop';
+                        playPooSound();
+                    }
+                    hit = true;
+                }
+
+                if (hit) {
+                    activePoops.splice(i, 1);
+                } else if (poop.y > canvas.height) { 
+                    activePoops.splice(i, 1); 
+                }
+            }
+
+            // 5. 일반 아이템 충돌 판정 및 점수, 골드 가산
+            for (let i = items.length - 1; i >= 0; i--) {
+                const item = items[i];
+                item.y += item.speed;
+
+                if (item.type === 'chicken') drawChicken(item.x, item.y);
+                else if (item.type === 'pizza') drawPizza(item.x, item.y); 
+                else if (item.type === 'clock') drawClock(item.x, item.y);
+                else if (item.type === 'coin') drawCoin(item.x, item.y);
+                else drawBomb(item.x, item.y);
+
+                let p1Hit = dog.active && item.y > dog.y + 20 && item.y < dog.y + 80 && item.x > dog.x && item.x < dog.x + dog.width;
+                let p2Hit = cat.active && item.y > cat.y + 20 && item.y < cat.y + 80 && item.x > cat.x && item.x < cat.x + cat.width;
+
+                if (p1Hit || p2Hit) {
+                    const hitChar = p1Hit ? dog : cat;
+                    const charName = p1Hit ? 'p1' : 'p2';
+                    
+                    if (item.type === 'chicken') {
+                        hitChar.score += 10;
+                        playPositiveSound();
+                    } else if (item.type === 'pizza') {
+                        hitChar.score += 50;
+                        playPositiveSound(); 
+                    } else if (item.type === 'clock') {
+                        timeLeft += 5;
+                        timerElement.innerText = timeLeft;
+                        playClockSound();
+                    } else if (item.type === 'coin') {
+                        gold++;
+                        setSafe('dog_game_gold', gold);
+                        goldCountElement.innerText = gold;
+                        playCoinSound();
+                    } else { // 폭탄
+                        if (hitChar.stunTimer <= 0) {
+                            hitChar.stunTimer = 90; // 1.5초 기절
+                            hitChar.stunType = 'bomb';
+                            playBombSound();
+                        }
+                    }
+                    
+                    // UI에 스코어 반영
+                    p1ScoreElement.innerText = dog.score;
+                    p2ScoreElement.innerText = cat.score;
+                    items.splice(i, 1);
+                } else if (item.y > canvas.height) { 
+                    items.splice(i, 1); 
+                }
+            }
+
+            // 기절 카운터 감소
+            if (dog.stunTimer > 0) dog.stunTimer--;
+            if (cat.stunTimer > 0) cat.stunTimer--;
+
+            drawDog();
+            drawCat();
+            requestAnimationFrame(update);
+        }
+
+        let timerInterval = null;
+        function startTimer() {
+            if (timerInterval) clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                if (!gameActive) { clearInterval(timerInterval); return; }
+                timeLeft--;
+                timerElement.innerText = timeLeft;
+                if (timeLeft <= 0) { clearInterval(timerInterval); endGame(); }
+            }, 1000);
+        }
+
+        function endGame() {
+            gameActive = false;
+            
+            // 결과 스코어보드 꾸미기
+            let totalScore = dog.score + cat.score;
+            let finalHtml = '';
+            
+            if (gameMode === '2p') {
+                finalHtml = `
+                    <p class="text-green-700 font-bold">🐶 강아지 점수: ${dog.score}점</p>
+                    <p class="text-emerald-700 font-bold">🐱 고양이 점수: ${cat.score}점</p>
+                    <hr class="my-1 border-dashed">
+                    <p class="text-xl font-bold text-center text-indigo-700">🏆 합계 점수: ${totalScore}점</p>
+                `;
+            } else {
+                let chosenChar = gameMode === '1p_dog' ? '우리 강아지' : '우리 고양이';
+                let scoreToShow = gameMode === '1p_dog' ? dog.score : cat.score;
+                finalHtml = `
+                    <p class="text-lg text-center">${chosenChar}의 최종 점수</p>
+                    <p class="text-4xl font-bold text-green-700 text-center">${scoreToShow}점</p>
+                `;
+            }
+            resultScores.innerHTML = finalHtml;
+            
+            // 최고 점수 갱신
+            let storedHighScore = parseInt(getSafe('dog_game_high_score', 0));
+            let compareScore = gameMode === '2p' ? totalScore : (gameMode === '1p_dog' ? dog.score : cat.score);
+            if (compareScore > storedHighScore) {
+                storedHighScore = compareScore;
+                setSafe('dog_game_high_score', storedHighScore);
+            }
+            highScoreElement.innerText = storedHighScore;
+            
+            resultScreen.style.display = 'block';
+            playGameOverSound();
+        }
+
+        function selectMode(mode) {
+            initAudio();
+            gameMode = mode;
+            menuScreen.style.display = 'none';
+            
+            if (mode === '1p_dog') {
+                dog.active = true; dog.x = 160;
+                cat.active = false;
+                p2ScoreBox.classList.add('hidden');
+                
+                // 모바일 버튼 구성
+                dogControls.classList.remove('mx-0', 'ml-auto');
+                dogControls.classList.add('mx-auto');
+                catControls.classList.add('opacity-0', 'pointer-events-none');
+            } else if (mode === '1p_cat') {
+                dog.active = false;
+                cat.active = true; cat.x = 160;
+                p2ScoreBox.classList.add('hidden');
+                
+                // 모바일 버튼 구성 (고양이 제어권을 dogControls 화살표로 가져옴)
+                dogControls.classList.remove('mx-0', 'ml-auto');
+                dogControls.classList.add('mx-auto');
+                catControls.classList.add('opacity-0', 'pointer-events-none');
+            } else if (mode === '2p') {
+                dog.active = true; dog.x = 240;
+                cat.active = true; cat.x = 80;
+                p2ScoreBox.classList.remove('hidden');
+                
+                // 모바일 2인 협동 버튼 분할
+                dogControls.classList.remove('mx-auto');
+                dogControls.classList.add('ml-auto');
+                catControls.classList.remove('opacity-0', 'pointer-events-none');
+            }
+            
+            startGame();
+        }
+
+        function startGame() {
+            dog.score = 0; dog.stunTimer = 0;
+            cat.score = 0; cat.stunTimer = 0;
+            timeLeft = 30;
+            items = []; activeBirds = []; activePoops = [];
+            gameActive = true;
+            
+            p1ScoreElement.innerText = 0;
+            p2ScoreElement.innerText = 0;
+            timerElement.innerText = timeLeft;
+            resultScreen.style.display = 'none';
+            
+            update();
+            startTimer();
+        }
+
+        function goToMenu() {
+            resultScreen.style.display = 'none';
+            menuScreen.style.display = 'block';
+        }
+
+        function openShop() {
+            menuScreen.style.display = 'none';
+            shopScreen.style.display = 'block';
+            shopGoldText.innerText = gold;
+            renderShopButtons();
+        }
+
+        function closeShop() {
+            shopScreen.style.display = 'none';
+            menuScreen.style.display = 'block';
+        }
+
+        function renderShopButtons() {
+            Object.keys(shopItems).forEach(id => {
+                const item = shopItems[id];
+                const btnBox = document.getElementById(`itemBtn_${id}`);
+                
+                if (unlockedItems.includes(id)) {
+                    // 이미 해금한 아이템
+                    let dogActive = equippedDog === id;
+                    let catActive = equippedCat === id;
+                    
+                    btnBox.innerHTML = `
+                        <div class="flex flex-col gap-1">
+                            <button onclick="toggleEquip('dog', '${id}')" class="text-xs px-2 py-1.5 rounded-md font-bold text-white ${dogActive ? 'bg-red-500' : 'bg-gray-500'}">
+                                ${dogActive ? '🐶 해제' : '🐶 장착'}
+                            </button>
+                            <button onclick="toggleEquip('cat', '${id}')" class="text-xs px-2 py-1.5 rounded-md font-bold text-white ${catActive ? 'bg-green-600' : 'bg-gray-500'}">
+                                ${catActive ? '🐱 해제' : '🐱 장착'}
+                            </button>
+                        </div>
+                    `;
+                } else {
+                    // 잠긴 아이템 -> 구매 버튼 활성화
+                    const canAfford = gold >= item.cost;
+                    btnBox.innerHTML = `
+                        <button onclick="buyItem('${id}')" class="px-3 py-1.5 rounded-lg text-sm font-bold text-white ${canAfford ? 'bg-yellow-500 hover:bg-yellow-600' : 'bg-gray-300 pointer-events-none'}">
+                            🪙 구매
+                        </button>
+                    `;
+                }
+            });
+        }
+
+        function buyItem(id) {
+            const cost = shopItems[id].cost;
+            if (gold >= cost && !unlockedItems.includes(id)) {
+                gold -= cost;
+                unlockedItems.push(id);
+                setSafe('dog_game_gold', gold);
+                setSafe('dog_game_unlocked_items', unlockedItems);
+                
+                goldCountElement.innerText = gold;
+                shopGoldText.innerText = gold;
+                playCoinSound();
+                renderShopButtons();
+            }
+        }
+
+        function toggleEquip(char, id) {
+            if (char === 'dog') {
+                equippedDog = (equippedDog === id) ? 'none' : id;
+                setSafe('dog_game_equipped_dog', equippedDog);
+            } else {
+                equippedCat = (equippedCat === id) ? 'none' : id;
+                setSafe('dog_game_equipped_cat', equippedCat);
+            }
+            renderShopButtons();
+        }
+
+        // 움직임 조작 루프 (60fps 무지연 감지)
+        let dogMoveLeft = false; let dogMoveRight = false;
+        let catMoveLeft = false; let catMoveRight = false;
+        
+        setInterval(() => {
+            if (!gameActive) return;
+            
+            // 강아지(또는 1P 단독 조작)
+            if (dog.active && dog.stunTimer <= 0) {
+                if (dogMoveLeft && dog.x > 0) dog.x -= dog.speed;
+                if (dogMoveRight && dog.x < canvas.width - dog.width) dog.x += dog.speed;
+            }
+            
+            // 고양이(1인용 고양이 모드 혹은 2P 모드 고양이 조작)
+            if (cat.active && cat.stunTimer <= 0) {
+                if (gameMode === '1p_cat') {
+                    // 1인용 고양이는 메인 방향키(dogMove) 사용
+                    if (dogMoveLeft && cat.x > 0) cat.x -= cat.speed;
+                    if (dogMoveRight && cat.x < canvas.width - cat.width) cat.x += cat.speed;
+                } else {
+                    // 2인용 고양이는 A, D 입력(catMove) 사용
+                    if (catMoveLeft && cat.x > 0) cat.x -= cat.speed;
+                    if (catMoveRight && cat.x < canvas.width - cat.width) cat.x += cat.speed;
+                }
+            }
+        }, 1000/60);
+
+        // 키보드 바인딩
+        window.addEventListener('keydown', (e) => {
+            initAudio();
+            if (e.key === "ArrowLeft") dogMoveLeft = true;
+            if (e.key === "ArrowRight") dogMoveRight = true;
+            if (e.key === "a" || e.key === "A") catMoveLeft = true;
+            if (e.key === "d" || e.key === "D") catMoveRight = true;
+        });
+        
+        window.addEventListener('keyup', (e) => {
+            if (e.key === "ArrowLeft") dogMoveLeft = false;
+            if (e.key === "ArrowRight") dogMoveRight = false;
+            if (e.key === "a" || e.key === "A") catMoveLeft = false;
+            if (e.key === "d" || e.key === "D") catMoveRight = false;
+        });
+
+        // 모바일 터치 제어 도우미
+        function hookTouch(element, leftTrigger, rightTrigger) {
+            const handle = (dir, active) => (e) => {
+                e.preventDefault();
+                initAudio();
+                if (dir === 'L') {
+                    if (leftTrigger === 'dog') dogMoveLeft = active;
+                    if (leftTrigger === 'cat') catMoveLeft = active;
+                } else {
+                    if (rightTrigger === 'dog') dogMoveRight = active;
+                    if (rightTrigger === 'cat') catMoveRight = active;
+                }
+            };
+            
+            element.L.addEventListener('mousedown', handle('L', true));
+            element.L.addEventListener('mouseup', handle('L', false));
+            element.L.addEventListener('touchstart', handle('L', true), { passive: false });
+            element.L.addEventListener('touchend', handle('L', false), { passive: false });
+            
+            element.R.addEventListener('mousedown', handle('R', true));
+            element.R.addEventListener('mouseup', handle('R', false));
+            element.R.addEventListener('touchstart', handle('R', true), { passive: false });
+            element.R.addEventListener('touchend', handle('R', false), { passive: false });
+        }
+
+        // 터치 컨트롤러 장착
+        hookTouch({
+            L: document.getElementById('dogLeftBtn'),
+            R: document.getElementById('dogRightBtn')
+        }, 'dog', 'dog');
+
+        hookTouch({
+            L: document.getElementById('catLeftBtn'),
+            R: document.getElementById('catRightBtn')
+        }, 'cat', 'cat');
+
+        // 첫 시작 시 수동으로 canvas 정적 렌더링을 미리 진행
+        window.onload = () => {
+            drawForest();
+        };
+    </script>
+</body>
+</html>
