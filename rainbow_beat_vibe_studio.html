@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rainbow Beat & Vibe Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@300;400;600;700;800;900&family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      font-family: 'Pretendard', sans-serif;
+      overflow-x: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .font-fun {
+      font-family: 'Fredoka', 'Pretendard', sans-serif;
+    }
+
+    /* Glassmorphic panels */
+    .glass-panel {
+      background: rgba(18, 18, 28, 0.65);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      box-shadow: 0 10px 35px 0 rgba(0, 0, 0, 0.37);
+    }
+
+    .glass-pill {
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    /* Rainbow Gradient Animations */
+    @keyframes rainbowShift {
+      0% { filter: hue-rotate(0deg); }
+      50% { filter: hue-rotate(180deg); }
+      100% { filter: hue-rotate(360deg); }
+    }
+
+    .animate-rainbow {
+      animation: rainbowShift 12s linear infinite;
+    }
+
+    /* Custom range sliders */
+    input[type=range] {
+      -webkit-appearance: none;
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 9999px;
+      height: 6px;
+      outline: none;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      height: 18px;
+      width: 18px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 0 12px rgba(255, 255, 255, 0.8), 0 0 20px var(--primary-glow, #f43f5e);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    input[type=range]::-webkit-slider-thumb:hover {
+      transform: scale(1.25);
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 4px;
+    }
+
+    /* Canvas full cover */
+    #visualizerCanvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: auto;
+    }
+  </style>
+</head>
+<body class="bg-black text-white min-h-screen relative overflow-hidden select-none">
+
+  <!-- Dynamic Gradient Background Layer -->
+  <div id="bgGradientLayer" class="fixed inset-0 transition-all duration-1000 ease-in-out pointer-events-none z-0"></div>
+
+  <!-- Ambient Light Orbs -->
+  <div id="orb1" class="fixed -top-32 -left-32 w-96 h-96 rounded-full blur-3xl opacity-40 transition-all duration-700 pointer-events-none z-0"></div>
+  <div id="orb2" class="fixed -bottom-32 -right-32 w-96 h-96 rounded-full blur-3xl opacity-40 transition-all duration-700 pointer-events-none z-0"></div>
+  <div id="orb3" class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[550px] h-[550px] rounded-full blur-3xl opacity-20 transition-all duration-700 pointer-events-none z-0"></div>
+
+  <!-- Interactive Audio Visualizer Canvas -->
+  <canvas id="visualizerCanvas"></canvas>
+
+  <div class="relative z-10 flex flex-col justify-between min-h-screen p-4 md:p-6 pointer-events-none">
+    <!-- Top Header Bar -->
+    <header class="w-full max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3 pointer-events-auto">
+      <div class="flex items-center space-x-3 glass-pill px-4 py-2 rounded-2xl shadow-lg border border-white/10">
+        <div id="logoIcon" class="w-10 h-10 rounded-xl flex items-center justify-center text-white text-xl shadow-lg transition-transform duration-300 hover:rotate-12 cursor-pointer" onclick="randomizeAll()">
+          <i class="fa-solid fa-wand-magic-sparkles"></i>
+        </div>
+        <div>
+          <h1 class="font-fun text-xl md:text-2xl font-bold tracking-wide bg-gradient-to-r from-pink-400 via-purple-300 to-cyan-300 bg-clip-text text-transparent">
+            무지개 사운드 스튜디오
+          </h1>
+          <p class="text-xs text-white/70 font-light flex items-center gap-1">
+            <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            배경 • 음악 • 무지개 컬러 믹서
+          </p>
+        </div>
+      </div>
+
+      <!-- Quick Action Badges -->
+      <div class="flex items-center gap-2">
+        <!-- Visualizer Mode Toggle Button -->
+        <button id="visModeBtn" onclick="cycleVisualizerMode()" class="glass-pill px-3.5 py-2 rounded-xl text-xs md:text-sm font-medium hover:bg-white/20 transition-all flex items-center gap-2 border border-white/20 active:scale-95 shadow-md" title="비주얼라이저 형태 변경">
+          <i class="fa-solid fa-compact-disc text-pink-400" id="visModeIcon"></i>
+          <span id="visModeName">웨이브 링</span>
+        </button>
+
+        <!-- Fullscreen Button -->
+        <button onclick="toggleFullScreen()" class="glass-pill w-10 h-10 rounded-xl flex items-center justify-center hover:bg-white/20 transition-all active:scale-90 border border-white/20 text-white/80 hover:text-white shadow-md" title="전체화면 전환">
+          <i class="fa-solid fa-expand" id="fullscreenIcon"></i>
+        </button>
+
+        <!-- Help/About Info Button -->
+        <button onclick="toggleInfoModal()" class="glass-pill w-10 h-10 rounded-xl flex items-center justify-center hover:bg-white/20 transition-all active:scale-90 border border-white/20 text-white/80 hover:text-white shadow-md" title="도움말">
+          <i class="fa-solid fa-circle-question"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Center Canvas Hint overlay -->
+    <div id="clickHint" class="text-center transition-opacity duration-700 pointer-events-none select-none my-auto">
+      <div class="inline-block glass-pill px-6 py-3 rounded-full text-xs md:text-sm font-medium tracking-wide text-white/90 shadow-2xl border border-white/30 backdrop-blur-md animate-bounce">
+        <i class="fa-solid fa-hand-pointer mr-2 text-cyan-300"></i>화면을 터치하거나 클릭하면 무지개 불꽃과 영롱한 벨 소리가 울려요!
+      </div>
+    </div>
+
+    <footer class="w-full max-w-5xl mx-auto pointer-events-auto space-y-4">
+      
+      <!-- Top Strip: Song Info & Audio Controls -->
+      <div class="glass-panel p-4 md:p-5 rounded-3xl border border-white/20 shadow-2xl transition-all duration-300 hover:border-white/30">
+        <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+          
+          <!-- Track Details -->
+          <div class="flex items-center space-x-4 w-full md:w-auto">
+            <div id="trackAlbumArt" class="relative w-14 h-14 rounded-2xl flex-shrink-0 flex items-center justify-center shadow-xl overflow-hidden transition-all duration-500">
+              <i id="trackIcon" class="fa-solid fa-music text-2xl text-white drop-shadow-md"></i>
+              <div id="vinylSpur" class="absolute inset-0 border-2 border-white/30 rounded-2xl"></div>
+            </div>
+            <div class="truncate">
+              <div class="flex items-center gap-2">
+                <span id="trackBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-pink-500/40 text-pink-200 border border-pink-400/40">TRACK 1</span>
+                <span id="trackMood" class="text-xs text-white/60">신나는 8비트 아케이드</span>
+              </div>
+              <h2 id="trackTitle" class="text-lg md:text-xl font-bold font-fun text-white tracking-wide truncate">
+                무지개 칩튠 팡팡 (Rainbow 8-Bit)
+              </h2>
+              <p id="trackBpmDisplay" class="text-xs text-cyan-300 font-mono">124 BPM • 4/4 Beat</p>
+            </div>
+          </div>
+
+          <!-- Playback Controls -->
+          <div class="flex items-center justify-center gap-3 w-full md:w-auto">
+            <!-- Prev Song -->
+            <button onclick="prevTrack()" class="w-10 h-10 rounded-xl glass-pill flex items-center justify-center hover:bg-white/20 active:scale-90 transition shadow border border-white/10" title="이전 노래">
+              <i class="fa-solid fa-backward-step text-white/90"></i>
+            </button>
+            <!-- Play/Pause Master Button -->
+            <button id="playBtn" onclick="togglePlayMusic()" class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-pink-500 via-purple-500 to-cyan-400 text-white flex items-center justify-center shadow-xl hover:scale-105 active:scale-95 transition-transform duration-200 border border-white/40" title="음악 재생/일시정지">
+              <i id="playIcon" class="fa-solid fa-play text-xl ml-0.5"></i>
+            </button>
+            <!-- Next Song -->
+            <button onclick="nextTrack()" class="w-10 h-10 rounded-xl glass-pill flex items-center justify-center hover:bg-white/20 active:scale-90 transition shadow border border-white/10" title="다음 노래">
+              <i class="fa-solid fa-forward-step text-white/90"></i>
+            </button>
+            <!-- Randomize All -->
+            <button onclick="randomizeAll()" class="w-10 h-10 rounded-xl glass-pill flex items-center justify-center hover:bg-white/20 active:scale-90 transition shadow border border-white/10 text-amber-300" title="모두 랜덤 믹스!">
+              <i class="fa-solid fa-shuffle"></i>
+            </button>
+          </div>
+
+          <!-- Volume & Tempo Sliders -->
+          <div class="flex items-center gap-4 w-full md:w-auto justify-end">
+            <!-- Volume Control -->
+            <div class="flex items-center gap-2 text-white/80">
+              <i class="fa-solid fa-volume-high text-xs text-white/60"></i>
+              <input id="volumeSlider" type="range" min="0" max="1" step="0.01" value="0.75" oninput="changeVolume(this.value)" class="w-20 md:w-24 cursor-pointer" title="음량 조절">
+            </div>
+            <!-- BPM Slider -->
+            <div class="flex items-center gap-2 text-white/80">
+              <i class="fa-solid fa-gauge-high text-xs text-white/60"></i>
+              <input id="tempoSlider" type="range" min="80" max="150" step="1" value="124" oninput="changeTempo(this.value)" class="w-20 md:w-24 cursor-pointer" title="템포 속도 조절">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-panel p-4 md:p-5 rounded-3xl border border-white/20 shadow-2xl">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          
+          <!-- Col 1: 배경 변경 (Background Presets) -->
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-pink-300 flex items-center gap-1.5">
+                <i class="fa-solid fa-image"></i> 배경 스타일 변경
+              </span>
+              <span id="currentBgName" class="text-xs text-white/60">오로라 무지개</span>
+            </div>
+            <div class="grid grid-cols-5 gap-1.5" id="bgPresetButtons">
+              <!-- Dynamically populated buttons -->
+            </div>
+          </div>
+
+          <!-- Col 2: 무지개 색상 조절 (Rainbow Hue & Cycle) -->
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-cyan-300 flex items-center gap-1.5">
+                <i class="fa-solid fa-palette"></i> 무지개 색상 믹서
+              </span>
+              <label class="flex items-center gap-1 text-[11px] text-white/80 cursor-pointer">
+                <input type="checkbox" id="autoRainbowToggle" checked onchange="toggleAutoRainbow(this.checked)" class="accent-pink-500 rounded cursor-pointer">
+                <span>자동 무지개 회전</span>
+              </label>
+            </div>
+            
+            <!-- Spectrum Hue Slider -->
+            <div class="relative flex items-center">
+              <input id="hueSlider" type="range" min="0" max="360" value="0" oninput="onHueManualChange(this.value)" class="w-full h-3 rounded-lg cursor-pointer" style="background: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);">
+            </div>
+
+            <!-- Quick Palette Pills -->
+            <div class="flex items-center justify-between gap-1 pt-1" id="palettePills">
+              <!-- Palette preset chips -->
+            </div>
+          </div>
+
+          <!-- Col 3: 노래 선택 (Music Selector) -->
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
+                <i class="fa-solid fa-compact-disc"></i> 노래 변경 (5가지 테마)
+              </span>
+              <span id="activeSongNum" class="text-xs text-white/60">1 / 5</span>
+            </div>
+            <div class="grid grid-cols-5 gap-1.5" id="songSelectButtons">
+              <!-- Dynamically populated buttons -->
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <div id="infoModal" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-md flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity duration-300">
+    <div class="glass-panel p-6 md:p-8 rounded-3xl max-w-md w-full border border-white/20 shadow-2xl relative">
+      <button onclick="toggleInfoModal()" class="absolute top-4 right-4 text-white/60 hover:text-white text-lg w-8 h-8 rounded-full glass-pill flex items-center justify-center">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <div class="text-center mb-5">
+        <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-gradient-to-tr from-pink-500 via-purple-500 to-cyan-400 flex items-center justify-center text-white text-2xl shadow-lg">
+          <i class="fa-solid fa-rainbow"></i>
+        </div>
+        <h3 class="text-xl font-bold font-fun text-white">무지개 사운드 스튜디오 안내</h3>
+        <p class="text-xs text-white/70 mt-1">배경, 노래, 무지개 빛깔을 마음대로 믹싱해 보세요!</p>
+      </div>
+
+      <div class="space-y-3 text-xs md:text-sm text-white/80">
+        <div class="flex items-start gap-2.5 p-2.5 rounded-xl bg-white/5">
+          <i class="fa-solid fa-music text-pink-400 mt-1"></i>
+          <div>
+            <strong class="text-white">다양한 5가지 노래:</strong> 칩튠, 사이버 웨이브, 로파이 감성, 펑키 디스코, 맑은 크리스탈 사운드를 자유롭게 전환하세요.
+          </div>
+        </div>
+        <div class="flex items-start gap-2.5 p-2.5 rounded-xl bg-white/5">
+          <i class="fa-solid fa-mountain-sun text-purple-400 mt-1"></i>
+          <div>
+            <strong class="text-white">5가지 환상적인 배경:</strong> 오로라 무지개, 네온 사이버 그리드, 칠 노을빛, 버블 드림, 디스코 클럽 배경을 즐겨보세요.
+          </div>
+        </div>
+        <div class="flex items-start gap-2.5 p-2.5 rounded-xl bg-white/5">
+          <i class="fa-solid fa-wand-magic-sparkles text-cyan-400 mt-1"></i>
+          <div>
+            <strong class="text-white">화면 클릭 & 터치 인터랙션:</strong> 화면 아무 곳이나 누르면 무지개 파동과 함께 청아한 멜로디 차임이 발생합니다.
+          </div>
+        </div>
+      </div>
+
+      <button onclick="toggleInfoModal()" class="mt-6 w-full py-3 rounded-xl bg-gradient-to-r from-pink-500 to-cyan-500 text-white font-bold text-sm shadow-lg active:scale-95 transition-transform">
+        시작하기 ✨
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // State Management
+    let isPlaying = false;
+    let currentTrackIndex = 0;
+    let currentBgIndex = 0;
+    let currentVisMode = 0; // 0: Wave Ring, 1: Star Burst, 2: Cyber Ribbons, 3: Lotus Blossom
+    let baseHue = 0;
+    let autoRainbow = true;
+    let rainbowSpeed = 0.6;
+    let userHasInteracted = false;
+
+    // Background Themes Configuration
+    const BACKGROUNDS = [
+      {
+        id: 'aurora',
+        name: '오로라 무지개',
+        gradient: 'radial-gradient(ellipse at top, #3b0764 0%, #030712 60%, #09090b 100%)',
+        orbColors: ['#ec4899', '#8b5cf6', '#06b6d4'],
+        icon: 'fa-solid fa-water'
+      },
+      {
+        id: 'cyber',
+        name: '네온 사이버',
+        gradient: 'linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #020617 100%)',
+        orbColors: ['#06b6d4', '#3b82f6', '#f43f5e'],
+        icon: 'fa-solid fa-gamepad'
+      },
+      {
+        id: 'sunset',
+        name: '감성 선셋',
+        gradient: 'linear-gradient(180deg, #451a03 0%, #701a75 50%, #0f172a 100%)',
+        orbColors: ['#f97316', '#db2777', '#7c3aed'],
+        icon: 'fa-solid fa-sun'
+      },
+      {
+        id: 'bubble',
+        name: '파스텔 버블',
+        gradient: 'radial-gradient(circle at center, #1e1b4b 0%, #172554 45%, #050505 100%)',
+        orbColors: ['#f472b6', '#38bdf8', '#a78bfa'],
+        icon: 'fa-solid fa-soap'
+      },
+      {
+        id: 'disco',
+        name: '디스코 파티',
+        gradient: 'linear-gradient(45deg, #180026 0%, #001f3f 50%, #2b001f 100%)',
+        orbColors: ['#ff007f', '#00ffcc', '#ffee00'],
+        icon: 'fa-solid fa-bolt'
+      }
+    ];
+
+    // Rainbow Color Preset Palettes
+    const COLOR_PALETTES = [
+      { name: '무지개 원색', hue: 0, label: '🌈 Classic' },
+      { name: '사이버 핑크', hue: 320, label: '💖 Neon' },
+      { name: '시원한 에메랄드', hue: 160, label: '🍃 Emerald' },
+      { name: '골든 선셋', hue: 35, label: '🔥 Warm' },
+      { name: '오션 블루', hue: 215, label: '🌊 Ocean' }
+    ];
+
+    // Visualizer Visualization Modes
+    const VISUALIZER_MODES = [
+      { name: '웨이브 링', icon: 'fa-solid fa-compact-disc' },
+      { name: '스타 버스트', icon: 'fa-solid fa-certificate' },
+      { name: '네온 리본', icon: 'fa-solid fa-wave-square' },
+      { name: '만화경 플라워', icon: 'fa-solid fa-dharmachakra' }
+    ];
+
+    // Songs Catalog (Synthesized Procedurally with Tone.js)
+    const SONGS = [
+      {
+        id: 'track1',
+        title: '무지개 칩튠 팡팡 (Rainbow Chiptune)',
+        mood: '신나는 8비트 아케이드',
+        badge: 'CHIPTUNE',
+        bpm: 128,
+        icon: 'fa-solid fa-ghost',
+        leadType: 'triangle',
+        scale: ['C4', 'E4', 'G4', 'A4', 'C5', 'D5', 'E5', 'G5'],
+        leadSeq: ['C5', null, 'G4', 'A4', 'C5', 'E5', null, 'D5', 'C5', 'G4', 'A4', 'C5', 'G5', 'E5', 'D5', null],
+        bassSeq: ['C3', null, 'C3', 'C3', 'A2', null, 'A2', 'A2', 'F2', null, 'F2', 'F2', 'G2', null, 'G2', 'B2'],
+        drumPattern: 'arcade'
+      },
+      {
+        id: 'track2',
+        title: '네온 사이버 웨이브 (Neon Cyberwave)',
+        mood: '스타일리시한 레트로 신스 드라이브',
+        badge: 'SYNTHWAVE',
+        bpm: 118,
+        icon: 'fa-solid fa-car',
+        leadType: 'sawtooth',
+        scale: ['A3', 'C4', 'D4', 'E4', 'G4', 'A4', 'C5', 'E5'],
+        leadSeq: ['E4', 'G4', 'A4', null, 'C5', null, 'A4', 'G4', 'E4', null, 'D4', 'E4', 'G4', 'A4', 'E4', null],
+        bassSeq: ['A2', 'A2', 'A2', 'A2', 'F2', 'F2', 'F2', 'F2', 'C3', 'C3', 'C3', 'C3', 'G2', 'G2', 'G2', 'G2'],
+        drumPattern: 'synthwave'
+      },
+      {
+        id: 'track3',
+        title: '별빛 꿈결 로파이 (Starlight Lo-Fi)',
+        mood: '편안하고 몽환적인 감성 칠',
+        badge: 'LO-FI CHILL',
+        bpm: 88,
+        icon: 'fa-solid fa-mug-hot',
+        leadType: 'sine',
+        scale: ['F4', 'A4', 'C5', 'E5', 'G5', 'A5'],
+        leadSeq: ['C5', null, 'E5', null, 'G5', null, 'E5', 'C5', 'A4', null, 'C5', null, 'F4', null, null, null],
+        bassSeq: ['F2', null, null, 'F2', 'D2', null, null, 'D2', 'A2', null, null, 'A2', 'C3', null, null, 'C3'],
+        drumPattern: 'lofi'
+      },
+      {
+        id: 'track4',
+        title: '통통 튀는 펑키 디스코 (Funky Rainbow Disco)',
+        mood: '절로 어깨가 들썩이는 댄스 그루브',
+        badge: 'FUNK DISCO',
+        bpm: 122,
+        icon: 'fa-solid fa-radio',
+        leadType: 'square',
+        scale: ['D4', 'F4', 'G4', 'Ab4', 'A4', 'C5', 'D5'],
+        leadSeq: ['D4', 'D4', null, 'F4', 'G4', null, 'A4', 'C5', 'D5', null, 'C5', 'A4', 'G4', 'F4', 'D4', null],
+        bassSeq: ['D2', 'D2', null, 'D2', 'G2', null, 'G2', 'A2', 'D2', 'D2', null, 'D2', 'C2', null, 'C#2', 'D2'],
+        drumPattern: 'disco'
+      },
+      {
+        id: 'track5',
+        title: '영롱한 크리스탈 명상 (Crystal Zen Bell)',
+        mood: '마음이 맑아지는 투명한 울림',
+        badge: 'ZEN AMBIENT',
+        bpm: 96,
+        icon: 'fa-solid fa-gem',
+        leadType: 'fmsine',
+        scale: ['E4', 'G#4', 'B4', 'C#5', 'E5', 'G#5'],
+        leadSeq: ['E5', null, null, 'B4', null, 'G#4', null, null, 'C#5', null, null, 'E5', 'G#5', null, 'E5', null],
+        bassSeq: ['E2', null, null, null, 'C#2', null, null, null, 'A2', null, null, null, 'B2', null, null, null],
+        drumPattern: 'zen'
+      }
+    ];
+
+    let synthLead, synthBass, kickDrum, snareDrum, hiHatDrum, chimeSynth;
+    let toneAnalyserWave, toneAnalyserFft;
+    let loopLead, loopBass, loopDrums;
+    let masterReverb, masterChorus, masterVol;
+    let audioInitialized = false;
+
+    function initAudioEngine() {
+      if (audioInitialized) return;
+
+      try {
+        // Master Volume & Effects
+        masterVol = new Tone.Volume(-4).toDestination();
+        masterReverb = new Tone.Reverb({ decay: 2.5, wet: 0.35 }).connect(masterVol);
+        masterChorus = new Tone.Chorus(3, 2.5, 0.4).connect(masterReverb);
+        masterChorus.start();
+
+        // Lead Polyphonic Synth
+        synthLead = new Tone.PolySynth(Tone.Synth, {
+          oscillator: { type: 'triangle' },
+          envelope: { attack: 0.02, decay: 0.2, sustain: 0.3, release: 0.8 }
+        }).connect(masterChorus);
+
+        // Bass Synth
+        synthBass = new Tone.MonoSynth({
+          oscillator: { type: 'sawtooth' },
+          envelope: { attack: 0.03, decay: 0.3, sustain: 0.4, release: 0.4 },
+          filterEnvelope: { attack: 0.01, decay: 0.2, sustain: 0.5, release: 0.5, baseFrequency: 80, octaves: 3 }
+        }).connect(masterReverb);
+        synthBass.volume.value = -2;
+
+        // Interactive Click Chime Synth
+        chimeSynth = new Tone.PolySynth(Tone.Synth, {
+          oscillator: { type: 'sine' },
+          envelope: { attack: 0.005, decay: 1.2, sustain: 0.0, release: 1.5 }
+        }).connect(masterReverb);
+        chimeSynth.volume.value = 1;
+
+        // Drums: Membrane (Kick), Noise (Snare & Hi-Hat)
+        kickDrum = new Tone.MembraneSynth({
+          pitchDecay: 0.05,
+          octaves: 6,
+          oscillator: { type: 'sine' },
+          envelope: { attack: 0.001, decay: 0.3, sustain: 0.01, release: 0.4 }
+        }).connect(masterVol);
+        kickDrum.volume.value = 1;
+
+        snareDrum = new Tone.NoiseSynth({
+          noise: { type: 'white' },
+          envelope: { attack: 0.001, decay: 0.2, sustain: 0 }
+        }).connect(masterVol);
+        snareDrum.volume.value = -8;
+
+        hiHatDrum = new Tone.NoiseSynth({
+          noise: { type: 'pink' },
+          envelope: { attack: 0.001, decay: 0.05, sustain: 0 }
+        }).connect(masterVol);
+        hiHatDrum.volume.value = -12;
+
+        // Visualizer Analyzers
+        toneAnalyserWave = new Tone.Analyser('waveform', 128);
+        toneAnalyserFft = new Tone.Analyser('fft', 64);
+        masterVol.connect(toneAnalyserWave);
+        masterVol.connect(toneAnalyserFft);
+
+        // Schedule Tone.Transport Loops
+        setupSequences();
+
+        audioInitialized = true;
+      } catch (e) {
+        console.error('Tone.js audio setup error:', e);
+      }
+    }
+
+    function setupSequences() {
+      let step = 0;
+      Tone.Transport.scheduleRepeat((time) => {
+        const curSong = SONGS[currentTrackIndex];
+        const step16 = step % 16;
+
+        // 1. Lead sequence step
+        const leadNote = curSong.leadSeq[step16];
+        if (leadNote) {
+          synthLead.triggerAttackRelease(leadNote, '16n', time);
+        }
+
+        // 2. Bass sequence step
+        const bassNote = curSong.bassSeq[step16];
+        if (bassNote) {
+          synthBass.triggerAttackRelease(bassNote, '16n', time);
+        }
+
+        // 3. Drum pattern step
+        playDrumStep(curSong.drumPattern, step16, time);
+
+        step++;
+      }, '16n');
+    }
+
+    function playDrumStep(pattern, step, time) {
+      if (pattern === 'arcade' || pattern === 'synthwave' || pattern === 'disco') {
+        // Four on the floor kick
+        if (step % 4 === 0) {
+          kickDrum.triggerAttackRelease('C1', '8n', time);
+        }
+        // Snare on beat 2 & 4 (steps 4 & 12)
+        if (step === 4 || step === 12) {
+          snareDrum.triggerAttackRelease('16n', time);
+        }
+        // Hi-Hats every off-beat or 16th
+        if (step % 2 === 1) {
+          hiHatDrum.triggerAttackRelease('32n', time);
+        }
+      } else if (pattern === 'lofi') {
+        // Chill Lofi Kick on 0, 6, 10
+        if (step === 0 || step === 6 || step === 10) {
+          kickDrum.triggerAttackRelease('D1', '8n', time);
+        }
+        if (step === 4 || step === 12) {
+          snareDrum.triggerAttackRelease('16n', time);
+        }
+        if (step % 4 === 2) {
+          hiHatDrum.triggerAttackRelease('32n', time);
+        }
+      } else if (pattern === 'zen') {
+        // Minimal gentle kick on 0 and 8
+        if (step === 0 || step === 8) {
+          kickDrum.triggerAttackRelease('E1', '4n', time);
+        }
+        if (step === 12) {
+          hiHatDrum.triggerAttackRelease('16n', time);
+        }
+      }
+    }
+
+    async function togglePlayMusic() {
+      if (!audioInitialized) {
+        initAudioEngine();
+      }
+
+      await Tone.start();
+
+      if (isPlaying) {
+        Tone.Transport.pause();
+        isPlaying = false;
+        document.getElementById('playIcon').className = 'fa-solid fa-play text-xl ml-0.5';
+        document.getElementById('trackAlbumArt').classList.remove('animate-spin');
+      } else {
+        Tone.Transport.bpm.value = SONGS[currentTrackIndex].bpm;
+        Tone.Transport.start();
+        isPlaying = true;
+        document.getElementById('playIcon').className = 'fa-solid fa-pause text-xl';
+        document.getElementById('trackAlbumArt').classList.add('animate-spin');
+        // Hide initial hint gently
+        document.getElementById('clickHint').style.opacity = '0';
+      }
+    }
+
+    function switchSong(index) {
+      currentTrackIndex = (index + SONGS.length) % SONGS.length;
+      const song = SONGS[currentTrackIndex];
+
+      // Update synth oscillator according to song design
+      if (synthLead) {
+        synthLead.set({
+          oscillator: { type: song.leadType }
+        });
+      }
+
+      // Update Tempo
+      if (isPlaying) {
+        Tone.Transport.bpm.rampTo(song.bpm, 0.4);
+      } else {
+        Tone.Transport.bpm.value = song.bpm;
+      }
+
+      // Update UI elements
+      document.getElementById('trackTitle').textContent = song.title;
+      document.getElementById('trackMood').textContent = song.mood;
+      document.getElementById('trackBadge').textContent = song.badge;
+      document.getElementById('trackBpmDisplay').textContent = `${song.bpm} BPM • 4/4 Beat`;
+      document.getElementById('tempoSlider').value = song.bpm;
+      document.getElementById('activeSongNum').textContent = `${currentTrackIndex + 1} / ${SONGS.length}`;
+
+      // Update Track Icon
+      document.getElementById('trackIcon').className = `${song.icon} text-2xl text-white drop-shadow-md`;
+
+      // Update active state in Song selection buttons
+      renderSongButtons();
+
+      // Trigger a soft celebratory burst
+      triggerRipple(window.innerWidth / 2, window.innerHeight / 2, 40);
+    }
+
+    function nextTrack() {
+      switchSong(currentTrackIndex + 1);
+    }
+
+    function prevTrack() {
+      switchSong(currentTrackIndex - 1);
+    }
+
+    function changeVolume(val) {
+      if (!masterVol) return;
+      // Convert linear 0~1 to dB
+      if (val <= 0.01) {
+        masterVol.mute = true;
+      } else {
+        masterVol.mute = false;
+        masterVol.volume.value = Tone.gainToDb(parseFloat(val));
+      }
+    }
+
+    function changeTempo(val) {
+      Tone.Transport.bpm.value = parseFloat(val);
+      document.getElementById('trackBpmDisplay').textContent = `${val} BPM • 4/4 Beat`;
+    }
+
+    function setBackgroundTheme(index) {
+      currentBgIndex = (index + BACKGROUNDS.length) % BACKGROUNDS.length;
+      const theme = BACKGROUNDS[currentBgIndex];
+
+      const bgLayer = document.getElementById('bgGradientLayer');
+      bgLayer.style.background = theme.gradient;
+
+      document.getElementById('currentBgName').textContent = theme.name;
+
+      // Update ambient glow orbs
+      document.getElementById('orb1').style.backgroundColor = theme.orbColors[0];
+      document.getElementById('orb2').style.backgroundColor = theme.orbColors[1];
+      document.getElementById('orb3').style.backgroundColor = theme.orbColors[2];
+
+      renderBackgroundButtons();
+    }
+
+    function setRainbowHue(hue) {
+      baseHue = parseFloat(hue) % 360;
+      document.getElementById('hueSlider').value = Math.round(baseHue);
+
+      // Dynamically calculate rainbow complementary colors
+      const colPrimary = `hsl(${baseHue}, 90%, 60%)`;
+      const colSecondary = `hsl(${(baseHue + 60) % 360}, 90%, 65%)`;
+      const colAccent = `hsl(${(baseHue + 180) % 360}, 95%, 65%)`;
+
+      document.documentElement.style.setProperty('--primary-glow', colPrimary);
+      document.getElementById('logoIcon').style.background = `linear-gradient(135deg, ${colPrimary}, ${colSecondary})`;
+      document.getElementById('trackAlbumArt').style.background = `linear-gradient(135deg, ${colPrimary}, ${colAccent})`;
+    }
+
+    function toggleAutoRainbow(enable) {
+      autoRainbow = enable;
+    }
+
+    function onHueManualChange(val) {
+      autoRainbow = false;
+      document.getElementById('autoRainbowToggle').checked = false;
+      setRainbowHue(val);
+    }
+
+    function randomizeAll() {
+      // Random Song
+      const nextSongIdx = (currentTrackIndex + 1 + Math.floor(Math.random() * (SONGS.length - 1))) % SONGS.length;
+      switchSong(nextSongIdx);
+
+      // Random Background
+      const nextBgIdx = (currentBgIndex + 1 + Math.floor(Math.random() * (BACKGROUNDS.length - 1))) % BACKGROUNDS.length;
+      setBackgroundTheme(nextBgIdx);
+
+      // Random Hue
+      setRainbowHue(Math.floor(Math.random() * 360));
+
+      // Random Visualizer Mode
+      currentVisMode = Math.floor(Math.random() * VISUALIZER_MODES.length);
+      updateVisModeUI();
+
+      // Trigger sparkle chime
+      playSparkleChime(window.innerWidth / 2, window.innerHeight / 2);
+    }
+
+    function cycleVisualizerMode() {
+      currentVisMode = (currentVisMode + 1) % VISUALIZER_MODES.length;
+      updateVisModeUI();
+    }
+
+    function updateVisModeUI() {
+      const mode = VISUALIZER_MODES[currentVisMode];
+      document.getElementById('visModeName').textContent = mode.name;
+      document.getElementById('visModeIcon').className = `${mode.icon} text-pink-400`;
+    }
+
+    function renderBackgroundButtons() {
+      const container = document.getElementById('bgPresetButtons');
+      container.innerHTML = '';
+      BACKGROUNDS.forEach((bg, idx) => {
+        const btn = document.createElement('button');
+        const isActive = idx === currentBgIndex;
+        btn.className = `p-2 rounded-xl text-xs font-semibold flex flex-col items-center justify-center gap-1 transition-all ${
+          isActive
+            ? 'bg-white/30 text-white border-2 border-white shadow-lg scale-105'
+            : 'bg-white/5 hover:bg-white/15 text-white/70 border border-white/10'
+        }`;
+        btn.title = bg.name;
+        btn.onclick = () => setBackgroundTheme(idx);
+        btn.innerHTML = `<i class="${bg.icon} text-sm"></i><span class="text-[10px] truncate max-w-full">${bg.name.split(' ')[0]}</span>`;
+        container.appendChild(btn);
+      });
+    }
+
+    function renderSongButtons() {
+      const container = document.getElementById('songSelectButtons');
+      container.innerHTML = '';
+      SONGS.forEach((song, idx) => {
+        const btn = document.createElement('button');
+        const isActive = idx === currentTrackIndex;
+        btn.className = `p-2 rounded-xl text-xs font-semibold flex flex-col items-center justify-center gap-1 transition-all ${
+          isActive
+            ? 'bg-gradient-to-tr from-pink-500/50 to-cyan-500/50 text-white border-2 border-cyan-300 shadow-lg scale-105'
+            : 'bg-white/5 hover:bg-white/15 text-white/70 border border-white/10'
+        }`;
+        btn.title = song.title;
+        btn.onclick = () => switchSong(idx);
+        btn.innerHTML = `<i class="${song.icon} text-sm"></i><span class="text-[10px] truncate max-w-full">곡 ${idx + 1}</span>`;
+        container.appendChild(btn);
+      });
+    }
+
+    function renderPalettePills() {
+      const container = document.getElementById('palettePills');
+      container.innerHTML = '';
+      COLOR_PALETTES.forEach((p) => {
+        const btn = document.createElement('button');
+        btn.className = 'px-2 py-1 rounded-lg text-[11px] bg-white/10 hover:bg-white/20 transition text-white/80 border border-white/10 active:scale-95';
+        btn.textContent = p.label;
+        btn.onclick = () => {
+          autoRainbow = false;
+          document.getElementById('autoRainbowToggle').checked = false;
+          setRainbowHue(p.hue);
+        };
+        container.appendChild(btn);
+      });
+    }
+
+    const canvas = document.getElementById('visualizerCanvas');
+    const ctx = canvas.getContext('2d');
+    let ripples = [];
+    let particles = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    // Particle object for interactive touches
+    class Ripple {
+      constructor(x, y, maxRadius = 180, hue = baseHue) {
+        this.x = x;
+        this.y = y;
+        this.radius = 5;
+        this.maxRadius = maxRadius;
+        this.hue = hue;
+        this.alpha = 1;
+        this.speed = 3.5;
+        this.ringWidth = 4;
+      }
+      update() {
+        this.radius += this.speed;
+        this.alpha = Math.max(0, 1 - (this.radius / this.maxRadius));
+      }
+      draw(context) {
+        context.save();
+        context.beginPath();
+        context.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+        context.strokeStyle = `hsla(${this.hue}, 95%, 65%, ${this.alpha})`;
+        context.lineWidth = this.ringWidth;
+        context.shadowBlur = 20;
+        context.shadowColor = `hsl(${this.hue}, 100%, 70%)`;
+        context.stroke();
+        context.restore();
+      }
+    }
+
+    class SparkleParticle {
+      constructor(x, y, hue) {
+        this.x = x;
+        this.y = y;
+        const angle = Math.random() * Math.PI * 2;
+        const speed = Math.random() * 5 + 1.5;
+        this.vx = Math.cos(angle) * speed;
+        this.vy = Math.sin(angle) * speed;
+        this.size = Math.random() * 4 + 2;
+        this.alpha = 1;
+        this.decay = Math.random() * 0.02 + 0.015;
+        this.hue = (hue + Math.random() * 60 - 30 + 360) % 360;
+      }
+      update() {
+        this.x += this.vx;
+        this.y += this.vy;
+        this.vy += 0.05; // gentle gravity
+        this.alpha -= this.decay;
+      }
+      draw(context) {
+        context.save();
+        context.beginPath();
+        context.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        context.fillStyle = `hsla(${this.hue}, 100%, 75%, ${Math.max(0, this.alpha)})`;
+        context.shadowBlur = 10;
+        context.shadowColor = `hsl(${this.hue}, 100%, 80%)`;
+        context.fill();
+        context.restore();
+      }
+    }
+
+    function triggerRipple(x, y, particleCount = 20) {
+      const touchHue = (baseHue + Math.random() * 50) % 360;
+      ripples.push(new Ripple(x, y, 220, touchHue));
+      ripples.push(new Ripple(x, y, 140, (touchHue + 60) % 360));
+
+      for (let i = 0; i < particleCount; i++) {
+        particles.push(new SparkleParticle(x, y, touchHue));
+      }
+    }
+
+    function playSparkleChime(x, y) {
+      if (!audioInitialized) {
+        initAudioEngine();
+      }
+      Tone.start().then(() => {
+        // Pentatonic scale chime according to normalized coordinate
+        const notes = ['C5', 'D5', 'E5', 'G5', 'A5', 'C6', 'D6', 'E6'];
+        const noteIdx = Math.floor((x / window.innerWidth) * notes.length) % notes.length;
+        chimeSynth.triggerAttackRelease(notes[noteIdx], '8n');
+      });
+    }
+
+    // Touch & Click Interaction Listeners
+    canvas.addEventListener('pointerdown', (e) => {
+      userHasInteracted = true;
+      triggerRipple(e.clientX, e.clientY, 25);
+      playSparkleChime(e.clientX, e.clientY);
+    });
+
+    function renderVisualizer() {
+      requestAnimationFrame(renderVisualizer);
+
+      // Auto rainbow color cycle if enabled
+      if (autoRainbow) {
+        baseHue = (baseHue + rainbowSpeed) % 360;
+        setRainbowHue(baseHue);
+      }
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const centerX = canvas.width / 2;
+      const centerY = canvas.height * 0.45;
+
+      // Extract Audio data if initialized and playing
+      let waveData = [];
+      let fftData = [];
+      if (audioInitialized && toneAnalyserWave && isPlaying) {
+        waveData = toneAnalyserWave.getValue();
+        fftData = toneAnalyserFft.getValue();
+      }
+
+      // Fallback synthetic wave when music is paused
+      const hasAudio = waveData && waveData.length > 0 && isPlaying;
+      const timeSec = performance.now() * 0.002;
+
+      // Render Visualizer based on selected mode
+      ctx.save();
+
+      if (currentVisMode === 0) {
+        // Mode 0: Rainbow Wave Ring (Circular Equalizer)
+        const baseRadius = Math.min(canvas.width, canvas.height) * 0.18;
+        const totalPoints = 64;
+        ctx.beginPath();
+
+        for (let i = 0; i <= totalPoints; i++) {
+          const idx = i % totalPoints;
+          const angle = (idx / totalPoints) * Math.PI * 2;
+          
+          let amplitude = 0;
+          if (hasAudio) {
+            amplitude = (waveData[idx] || 0) * 80;
+          } else {
+            amplitude = Math.sin(timeSec * 3 + idx * 0.3) * 15;
+          }
+
+          const r = baseRadius + amplitude;
+          const x = centerX + Math.cos(angle) * r;
+          const y = centerY + Math.sin(angle) * r;
+
+          if (i === 0) {
+            ctx.moveTo(x, y);
+          } else {
+            ctx.lineTo(x, y);
+          }
+        }
+        ctx.closePath();
+
+        // Rainbow Gradient Stroke
+        const grad = ctx.createLinearGradient(centerX - baseRadius, centerY - baseRadius, centerX + baseRadius, centerY + baseRadius);
+        grad.addColorStop(0, `hsl(${baseHue}, 100%, 65%)`);
+        grad.addColorStop(0.33, `hsl(${(baseHue + 120) % 360}, 100%, 65%)`);
+        grad.addColorStop(0.66, `hsl(${(baseHue + 240) % 360}, 100%, 65%)`);
+        grad.addColorStop(1, `hsl(${baseHue}, 100%, 65%)`);
+
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 5;
+        ctx.shadowBlur = 25;
+        ctx.shadowColor = `hsl(${baseHue}, 100%, 65%)`;
+        ctx.stroke();
+
+        // Secondary inner pulsing aura
+        ctx.beginPath();
+        const innerRadius = baseRadius * 0.75 + (hasAudio ? (waveData[4] || 0) * 40 : Math.cos(timeSec * 2) * 10);
+        ctx.arc(centerX, centerY, Math.max(10, innerRadius), 0, Math.PI * 2);
+        ctx.fillStyle = `hsla(${(baseHue + 180) % 360}, 100%, 60%, 0.12)`;
+        ctx.fill();
+
+      } else if (currentVisMode === 1) {
+        // Mode 1: Star Burst (Radial Bar Spectrum)
+        const bars = 48;
+        const innerRadius = Math.min(canvas.width, canvas.height) * 0.12;
+
+        for (let i = 0; i < bars; i++) {
+          const angle = (i / bars) * Math.PI * 2;
+          const fftVal = hasAudio ? Math.max(0, (fftData[i] + 100) * 1.5) : (Math.sin(timeSec * 2 + i * 0.5) + 1) * 25;
+          const barLength = Math.max(6, fftVal);
+
+          const x1 = centerX + Math.cos(angle) * innerRadius;
+          const y1 = centerY + Math.sin(angle) * innerRadius;
+          const x2 = centerX + Math.cos(angle) * (innerRadius + barLength);
+          const y2 = centerY + Math.sin(angle) * (innerRadius + barLength);
+
+          const barHue = (baseHue + (i / bars) * 360) % 360;
+          ctx.strokeStyle = `hsl(${barHue}, 95%, 65%)`;
+          ctx.lineWidth = 4;
+          ctx.lineCap = 'round';
+          ctx.shadowBlur = 15;
+          ctx.shadowColor = `hsl(${barHue}, 100%, 60%)`;
+
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.stroke();
+        }
+
+      } else if (currentVisMode === 2) {
+        // Mode 2: Cyber Ribbons (Horizontal Oscilloscope Waves)
+        const waveCount = 3;
+        for (let w = 0; w < waveCount; w++) {
+          const waveHue = (baseHue + w * 70) % 360;
+          ctx.beginPath();
+          const step = canvas.width / 64;
+
+          for (let x = 0; x <= canvas.width; x += step) {
+            const idx = Math.floor((x / canvas.width) * 64);
+            const rawVal = hasAudio ? (waveData[idx] || 0) : Math.sin(timeSec * 3 + x * 0.01 + w);
+            const y = centerY + rawVal * (70 + w * 25) + Math.sin(timeSec * 2 + w) * 30;
+
+            if (x === 0) {
+              ctx.moveTo(x, y);
+            } else {
+              ctx.lineTo(x, y);
+            }
+          }
+
+          ctx.strokeStyle = `hsla(${waveHue}, 100%, 65%, 0.85)`;
+          ctx.lineWidth = 4 - w;
+          ctx.shadowBlur = 18;
+          ctx.shadowColor = `hsl(${waveHue}, 100%, 65%)`;
+          ctx.stroke();
+        }
+
+      } else if (currentVisMode === 3) {
+        // Mode 3: Mandala Lotus Blossom
+        const petals = 12;
+        for (let p = 0; p < petals; p++) {
+          const angle = (p / petals) * Math.PI * 2 + timeSec * 0.2;
+          const petalHue = (baseHue + p * (360 / petals)) % 360;
+          const length = Math.min(canvas.width, canvas.height) * 0.22 + (hasAudio ? (waveData[p * 2] || 0) * 90 : Math.sin(timeSec * 3 + p) * 20);
+
+          ctx.save();
+          ctx.translate(centerX, centerY);
+          ctx.rotate(angle);
+
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.quadraticCurveTo(length * 0.5, length * 0.4, 0, length);
+          ctx.quadraticCurveTo(-length * 0.5, length * 0.4, 0, 0);
+
+          ctx.strokeStyle = `hsl(${petalHue}, 100%, 70%)`;
+          ctx.fillStyle = `hsla(${petalHue}, 90%, 60%, 0.15)`;
+          ctx.lineWidth = 3;
+          ctx.shadowBlur = 16;
+          ctx.shadowColor = `hsl(${petalHue}, 100%, 70%)`;
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      ctx.restore();
+
+      // Update and draw Touch Ripples
+      for (let i = ripples.length - 1; i >= 0; i--) {
+        ripples[i].update();
+        ripples[i].draw(ctx);
+        if (ripples[i].alpha <= 0.01) {
+          ripples.splice(i, 1);
+        }
+      }
+
+      // Update and draw Sparkle Particles
+      for (let i = particles.length - 1; i >= 0; i--) {
+        particles[i].update();
+        particles[i].draw(ctx);
+        if (particles[i].alpha <= 0.01) {
+          particles.splice(i, 1);
+        }
+      }
+    }
+
+    function toggleFullScreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch((err) => {
+          console.warn('Fullscreen error:', err);
+        });
+        document.getElementById('fullscreenIcon').className = 'fa-solid fa-compress';
+      } else {
+        if (document.exitFullscreen) {
+          document.exitFullscreen();
+          document.getElementById('fullscreenIcon').className = 'fa-solid fa-expand';
+        }
+      }
+    }
+
+    function toggleInfoModal() {
+      const modal = document.getElementById('infoModal');
+      const isVisible = modal.classList.contains('opacity-100');
+      if (isVisible) {
+        modal.classList.remove('opacity-100', 'pointer-events-auto');
+        modal.classList.add('opacity-0', 'pointer-events-none');
+      } else {
+        modal.classList.remove('opacity-0', 'pointer-events-none');
+        modal.classList.add('opacity-100', 'pointer-events-auto');
+      }
+    }
+
+    // Keyboard Shortcuts for enhanced control
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space') {
+        e.preventDefault();
+        togglePlayMusic();
+      } else if (e.code === 'ArrowRight') {
+        nextTrack();
+      } else if (e.code === 'ArrowLeft') {
+        prevTrack();
+      } else if (e.code === 'KeyB') {
+        setBackgroundTheme(currentBgIndex + 1);
+      } else if (e.code === 'KeyV') {
+        cycleVisualizerMode();
+      } else if (e.code === 'KeyR') {
+        randomizeAll();
+      }
+    });
+
+    window.addEventListener('load', () => {
+      renderBackgroundButtons();
+      renderSongButtons();
+      renderPalettePills();
+      setBackgroundTheme(0);
+      setRainbowHue(0);
+      updateVisModeUI();
+
+      // Start Visualizer Canvas loop
+      renderVisualizer();
+    });
+  </script>
+</body>
+</html>
