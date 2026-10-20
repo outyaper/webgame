@@ -143,6 +143,24 @@
     60%  { opacity: 1; transform: translateY(-36px) scale(1.0); }
     100% { opacity: 0; transform: translateY(-56px) scale(0.8); }
   }
+  /* 팩맨 점 수집 팝업 — 작고 빠르게 */
+  .dot-popup {
+    position: absolute;
+    pointer-events: none;
+    z-index: 30;
+    font-size: 11px;
+    font-weight: 800;
+    color: #fde047;
+    text-shadow: 0 0 4px rgba(253,224,71,0.7);
+    white-space: nowrap;
+    animation: dotPop 0.45s ease-out forwards;
+    transform-origin: center;
+  }
+  @keyframes dotPop {
+    0%   { opacity: 1; transform: translateY(0)    scale(1.2); }
+    50%  { opacity: 1; transform: translateY(-12px) scale(1.0); }
+    100% { opacity: 0; transform: translateY(-22px) scale(0.8); }
+  }
   .btn-reset {
     padding: 6px 16px;
     border: 1px solid #4c1d95;
@@ -232,6 +250,11 @@
   .success-title { font-size: 32px; font-weight: 700; color: #a78bfa; letter-spacing: 3px; }
   .success-time { font-size: 18px; color: #c4b5fd; }
   .success-emoji { font-size: 48px; }
+  .single-result-btns {
+    display: none; /* 기본 숨김, 혼자서 모드에서만 표시 */
+    gap: 12px;
+    margin-top: 12px;
+  }
   .controls-hint {
     position: absolute;
     bottom: 8px;
@@ -427,7 +450,7 @@
     </div>
   </div>
   <button class="btn-start" onclick="startGame()">게임 시작</button>
-  <div id="version-tag">v2.2</div>
+  <div id="version-tag">v2.4</div>
 </div>
 
 <div id="game-screen">
@@ -467,12 +490,20 @@
         <div class="success-emoji">🎉</div>
         <div class="success-title">미션 성공!</div>
         <div class="success-time" id="time1"></div>
+        <div class="single-result-btns" id="single-result-btns1">
+          <button class="btn-start" onclick="restartSingle()">다시 하기</button>
+          <button class="btn-reset" onclick="goMenu()">메뉴로</button>
+        </div>
       </div>
       <div class="success-overlay timeup-overlay" id="timeup1">
         <div class="success-emoji">⏰</div>
         <div class="success-title timeup-title">시간 초과!</div>
         <div class="success-time">제한 시간 내에 도착하지 못했어요</div>
         <div class="success-time" id="timeup-score1"></div>
+        <div class="single-result-btns" id="single-timeup-btns1">
+          <button class="btn-start" onclick="restartSingle()">다시 하기</button>
+          <button class="btn-reset" onclick="goMenu()">메뉴로</button>
+        </div>
       </div>
       <div class="wait-overlay" id="wait1">
         <div class="wait-box">
@@ -964,7 +995,11 @@ function closeWinnerModalToMenu() {
   goMenu();
 }
 
-// ── 승자 모달: 같은 설정으로 다시 시작 ─────────────────────
+// ── 혼자서 모드 다시 하기 ──────────────────────────────────
+function restartSingle() {
+  startGame();
+}
+
 function restartSameSettings() {
   document.getElementById('winner-modal-overlay').classList.remove('show');
   startGame();
@@ -1059,6 +1094,10 @@ function startGame() {
     turnOrder   = Math.random() < 0.5 ? [1, 2] : [2, 1];
     currentTurn = turnOrder[0];
     turnIndicator.style.display = 'inline';
+
+    // 둘이서 모드: 결과 버튼 숨김
+    document.getElementById('single-result-btns1').style.display  = 'none';
+    document.getElementById('single-timeup-btns1').style.display  = 'none';
   } else {
     panel1.style.maxWidth = '100%';
     panel2.style.display  = 'none';
@@ -1068,6 +1107,10 @@ function startGame() {
     scoreDuo.style.display    = 'none';
     document.getElementById('score-single').textContent = '0점';
     turnIndicator.style.display = 'none';
+
+    // 혼자서 모드: 결과 버튼 표시
+    document.getElementById('single-result-btns1').style.display  = 'flex';
+    document.getElementById('single-timeup-btns1').style.display  = 'flex';
   }
 
   // 레이아웃 확정 후 캔버스 초기화
@@ -1221,6 +1264,50 @@ function generateMaze(cols, rows) {
     cell.visited = true;
     stack.push(cell);
   }
+
+  // ── 도착점(우하단)을 막다른 길로 보장 ──────────────────
+  // 도착점에 열린 통로가 2개 이상이면 1개만 남기고 나머지는 벽으로 막음
+  const goal = grid[rows-1][cols-1];
+  const openDirs = dirs.filter(d => {
+    const nr = rows-1+d.dr, nc = cols-1+d.dc;
+    return nr>=0 && nr<rows && nc>=0 && nc<cols && !goal.walls[d.wall];
+  });
+
+  if (openDirs.length >= 2) {
+    // BFS로 출발(0,0)에서 도착점까지 거리를 계산하고
+    // 도착점으로 오는 경로 방향(마지막 한 칸)만 남기고 나머지 닫기
+    const dist = Array.from({ length: rows }, () => new Array(cols).fill(-1));
+    const prev = Array.from({ length: rows }, () => new Array(cols).fill(null));
+    dist[0][0] = 0;
+    const queue = [{ r:0, c:0 }];
+    while (queue.length) {
+      const cur = queue.shift();
+      if (cur.r === rows-1 && cur.c === cols-1) break;
+      for (const d of dirs) {
+        const nr = cur.r+d.dr, nc = cur.c+d.dc;
+        if (nr<0||nr>=rows||nc<0||nc>=cols) continue;
+        if (dist[nr][nc] !== -1) continue;
+        if (grid[cur.r][cur.c].walls[d.wall]) continue;
+        dist[nr][nc] = dist[cur.r][cur.c]+1;
+        prev[nr][nc] = { r:cur.r, c:cur.c };
+        queue.push({ r:nr, c:nc });
+      }
+    }
+    // 도착점 직전 셀 찾기 → 해당 방향만 열어두고 나머지 닫기
+    const beforeGoal = prev[rows-1][cols-1];
+    if (beforeGoal) {
+      for (const d of openDirs) {
+        const nr = rows-1+d.dr, nc = cols-1+d.dc;
+        const isPath = (beforeGoal.r === nr && beforeGoal.c === nc);
+        if (!isPath) {
+          // 이 방향 벽 닫기
+          goal.walls[d.wall] = true;
+          grid[nr][nc].walls[d.opp] = true;
+        }
+      }
+    }
+  }
+
   return grid;
 }
 
@@ -1453,6 +1540,7 @@ function processMove(g, clientX, clientY) {
       dot.collected = true;
       g.score += 1;
       updateScoreDisplay(g);
+      spawnDotPopup(g, cell);
       invalidateMazeCache(g);
     }
   }
@@ -1558,6 +1646,27 @@ function spawnItemPopup(g, cell, type) {
     '<span class="item-popup-emoji">' + info.emoji + '</span>' +
     '<span class="item-popup-score">' + popupText + '</span>';
 
+  panel.appendChild(el);
+  el.addEventListener('animationend', () => el.remove());
+}
+
+// ── 팩맨 점 수집 팝업 (+1, 작고 빠르게) ────────────────────
+function spawnDotPopup(g, cell) {
+  const panel      = g.canvas.parentElement;
+  const canvasRect = g.canvas.getBoundingClientRect();
+  const panelRect  = panel.getBoundingClientRect();
+  const scaleX = g.canvas.width  / canvasRect.width;
+  const scaleY = g.canvas.height / canvasRect.height;
+  const cx   = (cell.c * g.cs + g.cs / 2) / scaleX;
+  const cy   = (cell.r * g.cs + g.cs / 2) / scaleY;
+  const left = canvasRect.left - panelRect.left + cx;
+  const top  = canvasRect.top  - panelRect.top  + cy;
+
+  const el = document.createElement('div');
+  el.className   = 'dot-popup';
+  el.textContent = '+1';
+  el.style.left  = left + 'px';
+  el.style.top   = top  + 'px';
   panel.appendChild(el);
   el.addEventListener('animationend', () => el.remove());
 }
