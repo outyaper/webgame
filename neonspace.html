@@ -40,6 +40,8 @@
 
         canvas {
             display: block;
+            width: 100%;
+            height: 100%;
         }
 
         #ui-layer {
@@ -171,21 +173,537 @@
             left: 0;
             width: 100%;
             height: 100%;
-            background: rgba(5, 5, 8, 0.95);
+            background: radial-gradient(circle at top, rgba(14, 18, 36, 0.96) 0%, rgba(5, 5, 8, 0.98) 100%);
             display: flex;
             flex-direction: column;
-            justify-content: flex-start;
+            justify-content: center;
             align-items: center;
             z-index: 10;
             overflow-y: auto;
-            padding: 30px 20px;
+            padding: 24px 16px;
             box-sizing: border-box;
+            gap: 14px;
+        }
+
+        .lobby-container {
+            width: 100%;
+            max-width: 560px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .guide-box {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(0, 243, 255, 0.22);
+            border-radius: 10px;
+            padding: 12px 16px;
+            box-sizing: border-box;
+            font-size: 13px;
+            color: #d8e2ec;
+            line-height: 1.6;
+            text-align: center;
+        }
+
+        .guide-box strong {
+            color: var(--neon-blue);
+        }
+
+        .guide-synergy {
+            display: block;
+            margin-top: 4px;
+            color: var(--neon-yellow);
+            font-weight: bold;
+            font-size: 12.5px;
+        }
+
+        .setup-card {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 12px;
+            padding: 14px 16px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .name-input-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+        }
+
+        .name-label {
+            font-size: 14px;
+            font-weight: bold;
+            color: var(--neon-yellow);
+            text-shadow: 0 0 8px rgba(254, 254, 51, 0.6);
+            white-space: nowrap;
+        }
+
+        .name-input {
+            flex: 1;
+            background: rgba(0, 0, 0, 0.45);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 8px;
+            padding: 10px 14px;
+            color: white;
+            font-size: 14px;
+            font-weight: 600;
+            outline: none;
+            transition: border-color 0.25s, box-shadow 0.25s;
+        }
+
+        .name-input:focus {
+            border-color: var(--neon-blue);
+            box-shadow: 0 0 10px rgba(0, 243, 255, 0.35);
+        }
+
+        .mode-selection-panel {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .mode-title {
+            font-size: 13px;
+            font-weight: bold;
+            color: #b8c7d9;
+            letter-spacing: 0.5px;
+            text-align: left;
+        }
+
+        .mode-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .mode-btn {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.04);
+            border: 2px solid rgba(255, 255, 255, 0.18);
+            color: #bbb;
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 13.5px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.25s;
+            text-align: center;
+        }
+
+        .mode-btn:hover {
+            border-color: var(--neon-blue);
+            color: white;
+        }
+
+        .mode-btn.selected {
+            border-color: var(--neon-blue);
+            background: rgba(0, 243, 255, 0.14);
+            color: white;
+            box-shadow: 0 0 14px rgba(0, 243, 255, 0.35);
+        }
+
+        .action-row {
+            width: 100%;
+            display: flex;
+            gap: 12px;
+            align-items: stretch;
+        }
+
+        .shop-open-btn {
+            flex: 1;
+            background: linear-gradient(135deg, rgba(0, 243, 255, 0.12), rgba(254, 254, 51, 0.12));
+            border: 2px solid var(--neon-blue);
+            border-radius: 10px;
+            padding: 12px 16px;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: all 0.25s;
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.18);
+        }
+
+        .shop-open-btn:hover {
+            background: linear-gradient(135deg, rgba(0, 243, 255, 0.25), rgba(254, 254, 51, 0.22));
+            box-shadow: 0 0 22px rgba(0, 243, 255, 0.45);
+            transform: translateY(-1px);
+        }
+
+        .shop-btn-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 15px;
+            font-weight: bold;
+            color: var(--neon-blue);
+            text-shadow: 0 0 8px rgba(0, 243, 255, 0.5);
+        }
+
+        .shop-btn-icon {
+            font-size: 22px;
+        }
+
+        .shop-btn-coin {
+            background: rgba(0, 0, 0, 0.55);
+            border: 1px solid rgba(254, 254, 51, 0.45);
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+            color: var(--neon-yellow);
+            text-shadow: 0 0 6px rgba(254, 254, 51, 0.6);
+        }
+
+        /* 무기고 & 상점 팝업 모달 */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 4, 10, 0.85);
+            backdrop-filter: blur(6px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 30;
+            padding: 16px;
+            box-sizing: border-box;
+        }
+
+        .armory-modal {
+            background: #0b0f1d;
+            border: 2px solid var(--neon-blue);
+            box-shadow: 0 0 35px rgba(0, 243, 255, 0.35);
+            border-radius: 14px;
+            width: 100%;
+            max-width: 640px;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 20px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .armory-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(0, 243, 255, 0.3);
+            padding-bottom: 10px;
+            font-weight: bold;
+            font-size: 16px;
+            color: var(--neon-blue);
+            text-shadow: 0 0 6px var(--neon-blue);
+        }
+
+        .armory-header-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .modal-close-btn {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            color: #ddd;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .modal-close-btn:hover {
+            background: var(--neon-red);
+            border-color: var(--neon-red);
+            color: white;
+        }
+
+        .coin-status {
+            font-size: 15px;
+            color: var(--neon-yellow);
+            text-shadow: 0 0 8px var(--neon-yellow);
+            font-weight: bold;
+        }
+
+        .shop-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        @media (max-width: 520px) {
+            .shop-row, .skin-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .shop-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 8px;
+            padding: 12px 10px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 8px;
+            transition: all 0.25s;
+        }
+
+        .shop-card:hover {
+            border-color: var(--neon-pink);
+            background: rgba(255, 0, 255, 0.04);
+        }
+
+        .shop-title {
+            font-size: 13px;
+            font-weight: bold;
+            color: #f0f4f8;
+        }
+
+        .shop-desc {
+            font-size: 11px;
+            color: #a8b5c4;
+            line-height: 1.4;
+        }
+
+        .shop-btn {
+            background: transparent;
+            border: 1px solid var(--neon-yellow);
+            color: var(--neon-yellow);
+            padding: 7px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .shop-btn:hover:not(:disabled) {
+            background: var(--neon-yellow);
+            color: black;
+            box-shadow: 0 0 10px var(--neon-yellow);
+        }
+
+        .shop-btn:disabled {
+            border-color: rgba(255, 255, 255, 0.12);
+            color: #666;
+            cursor: not-allowed;
+        }
+
+        .skin-section-title {
+            font-size: 13.5px;
+            font-weight: bold;
+            color: var(--neon-pink);
+            text-shadow: 0 0 5px var(--neon-pink);
+            margin-top: 4px;
+            text-align: left;
+        }
+
+        .skin-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .skin-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 8px;
+            padding: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.25s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .skin-card.owned {
+            border-color: rgba(0, 243, 255, 0.35);
+        }
+
+        .skin-card.selected {
+            border-color: var(--neon-green) !important;
+            background: rgba(57, 255, 20, 0.1);
+            box-shadow: 0 0 12px rgba(57, 255, 20, 0.25);
+        }
+
+        .skin-icon {
+            font-size: 22px;
+        }
+
+        .skin-name {
+            font-size: 12px;
+            font-weight: bold;
+            color: white;
+        }
+
+        .skin-cost {
+            font-size: 11px;
+            color: var(--neon-yellow);
+            text-shadow: 0 0 5px var(--neon-yellow);
+        }
+
+        .local-toast {
+            font-size: 12.5px;
+            color: var(--neon-yellow);
+            text-align: center;
+            text-shadow: 0 0 5px var(--neon-yellow);
+            min-height: 18px;
+        }
+
+        /* 클라우드 명예의 전당 랭킹 보드 */
+        .ranking-panel {
+            background: rgba(255, 0, 255, 0.04);
+            border: 1px solid rgba(255, 0, 255, 0.28);
+            border-radius: 12px;
+            width: 100%;
+            padding: 14px 16px;
+            box-sizing: border-box;
+        }
+
+        .ranking-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            border-bottom: 1px solid rgba(255, 0, 255, 0.3);
+            padding-bottom: 8px;
+        }
+
+        .ranking-tabs {
+            display: flex;
+            gap: 8px;
+        }
+
+        .rank-tab {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #bbb;
+            padding: 5px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .rank-tab.active {
+            border-color: var(--neon-pink);
+            color: white;
+            background: rgba(255, 0, 255, 0.2);
+            box-shadow: 0 0 8px rgba(255, 0, 255, 0.35);
+        }
+
+        .ranking-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            max-height: 125px;
+            overflow-y: auto;
+            font-size: 13px;
+        }
+
+        .rank-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 7px 12px;
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 6px;
+        }
+
+        h1 {
+            font-size: 38px;
+            margin: 0;
+            color: var(--neon-blue);
+            text-shadow: 0 0 22px var(--neon-blue);
+            text-align: center;
+            letter-spacing: 2px;
+        }
+
+        h1.clear {
+            color: var(--neon-green);
+            text-shadow: 0 0 22px var(--neon-green);
+        }
+
+        button.start-btn {
+            width: 100%;
+            padding: 15px 24px;
+            font-size: 18px;
+            background: rgba(255, 0, 255, 0.14);
+            color: white;
+            border: 2px solid var(--neon-pink);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.25s;
+            box-shadow: 0 0 18px rgba(255, 0, 255, 0.3);
+            text-transform: uppercase;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        button.start-btn:hover {
+            background: var(--neon-pink);
+            color: white;
+            box-shadow: 0 0 30px var(--neon-pink);
+            transform: translateY(-1px);
+        }
+
+        .name-input-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+            width: 100%;
+            max-width: 680px;
+        }
+
+        .name-label {
+            font-size: 14px;
+            font-weight: bold;
+            color: var(--neon-yellow);
+            text-shadow: 0 0 8px var(--neon-yellow);
+            white-space: nowrap;
+        }
+
+        .name-input {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 6px;
+            padding: 10px 14px;
+            color: white;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .name-input:focus {
+            border-color: var(--neon-blue);
+            box-shadow: 0 0 10px rgba(0, 243, 255, 0.3);
         }
 
         .mode-selection-panel {
             width: 100%;
             max-width: 680px;
-            margin-top: 10px;
+            margin-top: 12px;
             display: flex;
             flex-direction: column;
             gap: 8px;
@@ -207,7 +725,7 @@
 
         .mode-btn {
             flex: 1;
-            max-width: 200px;
+            max-width: 220px;
             background: rgba(255, 255, 255, 0.05);
             border: 2px solid rgba(255, 255, 255, 0.2);
             color: #ccc;
@@ -381,12 +899,86 @@
             text-shadow: 0 0 5px var(--neon-yellow);
         }
 
+        .local-toast {
+            font-size: 12px;
+            color: var(--neon-yellow);
+            text-align: center;
+            text-shadow: 0 0 5px var(--neon-yellow);
+            min-height: 16px;
+        }
+
+        /* 클라우드 명예의 전당 랭킹 보드 */
+        .ranking-panel {
+            background: rgba(255, 0, 255, 0.03);
+            border: 1px solid rgba(255, 0, 255, 0.25);
+            border-radius: 10px;
+            width: 100%;
+            max-width: 680px;
+            margin-top: 15px;
+            padding: 15px;
+            box-sizing: border-box;
+        }
+
+        .ranking-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            border-bottom: 1px solid rgba(255, 0, 255, 0.3);
+            padding-bottom: 8px;
+        }
+
+        .ranking-tabs {
+            display: flex;
+            gap: 8px;
+        }
+
+        .rank-tab {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #aaa;
+            padding: 5px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .rank-tab.active {
+            border-color: var(--neon-pink);
+            color: white;
+            background: rgba(255, 0, 255, 0.15);
+            box-shadow: 0 0 8px rgba(255, 0, 255, 0.3);
+        }
+
+        .ranking-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            max-height: 140px;
+            overflow-y: auto;
+            font-size: 12px;
+        }
+
+        .rank-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 10px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 4px;
+        }
+
         h1 {
-            font-size: 42px;
+            font-size: 40px;
             margin: 5px 0;
             color: var(--neon-blue);
             text-shadow: 0 0 20px var(--neon-blue);
             text-align: center;
+        }
+
+        h1.clear {
+            color: var(--neon-green);
+            text-shadow: 0 0 20px var(--neon-green);
         }
 
         p {
@@ -399,18 +991,19 @@
         }
 
         button.start-btn {
-            padding: 12px 60px;
+            padding: 14px 60px;
             font-size: 18px;
             background: transparent;
             color: var(--neon-pink);
             border: 2px solid var(--neon-pink);
-            border-radius: 5px;
+            border-radius: 8px;
             cursor: pointer;
             transition: all 0.3s;
             box-shadow: 0 0 15px rgba(255, 0, 255, 0.2);
             text-transform: uppercase;
             font-weight: bold;
-            margin-top: 15px;
+            margin-top: 18px;
+            margin-bottom: 20px;
         }
 
         button.start-btn:hover {
@@ -425,19 +1018,9 @@
             left: 20px;
             font-size: 11px;
             color: rgba(255, 255, 255, 0.4);
-            text-shadow: 0 0 5px rgba(255, 255, 255, 0.1);
             pointer-events: none;
             z-index: 15;
             font-family: monospace;
-            letter-spacing: 1px;
-        }
-
-        .local-toast {
-            font-size: 12px;
-            color: var(--neon-yellow);
-            text-align: center;
-            margin-top: 5px;
-            min-height: 16px;
         }
 
         .hidden { display: none !important; }
@@ -468,83 +1051,116 @@
         </div>
 
         <button id="nukeBtn" class="hidden" title="핵무기 투하 (Space / N)">☢</button>
-
-        <div id="version-display">v1.4</div>
+        <div id="version-display">v3.9</div>
 
         <div id="overlay">
-            <h1 id="title">NEON RELOADED</h1>
-            <p id="message">
-                각 스테이지는 <strong>1000점 간격</strong>으로 나뉘어 총 5개의 스테이지로 진행됩니다.<br>
-                노란색 <strong>P 아이템</strong>을 획득해 대각선 탄막으로 강화하고 코인으로 로봇을 영구 육성하세요!<br>
-                <strong style="color: var(--neon-yellow);">★초합체 기믹★: 2인 플레이 중 서로 밀착하면 거대 융합 황금 레이저가 가동됩니다! (1P 조작: 마우스/WASD, 2P 조작: 방향키)</strong>
-            </p>
+            <div class="lobby-container">
+                <h1 id="title">NEON RELOADED</h1>
 
-            <div class="mode-selection-panel">
-                <div class="mode-title">🚀 작전 출격 규모 선택</div>
-                <div class="mode-buttons">
-                    <button class="mode-btn selected" id="modeSingleBtn">1인 출격 (P1)</button>
-                    <button class="mode-btn" id="modeCoopBtn">2인 전술 협동 (P1+P2)</button>
+                <div class="guide-box" id="message">
+                    <div><strong>1P</strong>: 마우스 / 방향키(↑↓←→) &nbsp;|&nbsp; <strong>2P</strong>: W, A, S, D &nbsp;|&nbsp; <strong>핵무기</strong>: Space</div>
+                    <div>아이템: <strong>S</strong>(스피드) · <strong>P</strong>(파워) · <strong>L</strong>(레이저) · <strong>+</strong>(체력 회복)</div>
+                    <span class="guide-synergy">★초합체 기믹★ 2인 플레이 중 기체가 서로 닿으면 거대 황금 레이저 가동!</span>
                 </div>
+
+                <!-- 파일럿 명칭 & 작전 모드 선택 카드 -->
+                <div class="setup-card">
+                    <div class="name-input-group">
+                        <label class="name-label" id="nameLabel" for="pilotNameInput">파일럿 명칭:</label>
+                        <input type="text" id="pilotNameInput" class="name-input" value="사과261209" maxlength="16" placeholder="이름을 입력하세요">
+                    </div>
+
+                    <div class="mode-selection-panel">
+                        <div class="mode-title">🚀 작전 출격 규모 선택</div>
+                        <div class="mode-buttons">
+                            <button class="mode-btn selected" id="modeSingleBtn">1인 출격 (P1)</button>
+                            <button class="mode-btn" id="modeCoopBtn">2인 전술 협동 (P1+P2)</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 상점 팝업 열기 버튼 -->
+                <div class="action-row">
+                    <button type="button" class="shop-open-btn" id="openShopBtn">
+                        <span class="shop-btn-left">
+                            <span class="shop-btn-icon">🛒</span>
+                            <span>전술 무기고 &amp; 상점</span>
+                        </span>
+                        <span class="shop-btn-coin">🪙 <span id="lobbyCoinBalance">0</span></span>
+                    </button>
+                </div>
+
+                <!-- 클라우드 명예의 전당 랭킹 보드 -->
+                <div class="ranking-panel">
+                    <div class="ranking-header">
+                        <span style="font-weight:bold; color:var(--neon-pink); font-size:14px;">🏆 명예의 전당 [슈팅게임_골드]</span>
+                        <div class="ranking-tabs">
+                            <button class="rank-tab active" id="tabSingleRank">개인 랭킹</button>
+                            <button class="rank-tab" id="tabCoopRank">팀 랭킹</button>
+                        </div>
+                    </div>
+                    <div class="ranking-list" id="rankingList">
+                        <div style="color:#888; text-align:center; padding:10px;">기록을 불러오는 중입니다...</div>
+                    </div>
+                </div>
+
+                <button id="startBtn" class="start-btn">START MISSION</button>
             </div>
+        </div>
 
-            <div class="armory-panel">
+        <!-- 전술 무기고 & 상점 팝업창 -->
+        <div id="shopModal" class="modal-backdrop hidden">
+            <div class="armory-modal">
                 <div class="armory-header">
-                    <span>⚙️ 연합 사령부 전술 무기고 & 상점</span>
-                    <span class="coin-status">🪙 <span id="shopCoinBalance">0</span> COINS</span>
+                    <span>⚙️ 연합 사령부 전술 무기고 &amp; 상점</span>
+                    <div class="armory-header-right">
+                        <span class="coin-status">🪙 <span id="shopCoinBalance">0</span> COINS</span>
+                        <button type="button" class="modal-close-btn" id="closeShopBtn" title="닫기">✕</button>
+                    </div>
                 </div>
-                
+
                 <div class="shop-row">
                     <div class="shop-card">
                         <div class="shop-title">무기 사양 증설</div>
                         <div class="shop-desc">시작 무기 등급 영구 강화 (최대 Lv.5)</div>
-                        <button class="shop-btn" id="upgradeWeaponBtn">강화 (50 🪙)</button>
+                        <button class="shop-btn" id="upgradeWeaponBtn">강화 (60 🪙)</button>
                     </div>
                     <div class="shop-card">
                         <div class="shop-title">기체 장갑 확장</div>
                         <div class="shop-desc">시작 기체 최대 체력 영구 증가 (최대 8칸)</div>
-                        <button class="shop-btn" id="upgradeHpBtn">강화 (80 🪙)</button>
+                        <button class="shop-btn" id="upgradeHpBtn">확장 (70 🪙)</button>
                     </div>
                     <div class="shop-card">
                         <div class="shop-title">핵탄두 보조 적재</div>
                         <div class="shop-desc">시작 시 소지하는 필살 핵무기 수 증가 (최대 5발)</div>
-                        <button class="shop-btn" id="upgradeNukeBtn">강화 (100 🪙)</button>
+                        <button class="shop-btn" id="upgradeNukeBtn">증설 (120 🪙)</button>
                     </div>
                 </div>
 
-                <div class="skin-section-title">🛸 1P 전술 기체 교체 (마우스 / WASD 조종)</div>
+                <div class="skin-section-title">🛸 1P 전술 기체 교체 (하늘색 시그니처 / 방향키 &amp; 마우스)</div>
                 <div class="skin-row" id="p1-skin-container"></div>
 
-                <div class="skin-section-title" id="p2-skin-title">🤖 2P 전술 기체 교체 (방향키 조종)</div>
-                <div class="skin-row" id="p2-skin-container"></div>
+                <div class="skin-section-title hidden" id="p2-skin-title">🤖 2P 전술 기체 교체 (딥핑크 시그니처 / WASD)</div>
+                <div class="skin-row hidden" id="p2-skin-container"></div>
 
                 <div class="local-toast" id="localToast">장비 개조를 통해 우주 기동 능력을 최적화하십시오.</div>
             </div>
-
-            <button id="startBtn" class="start-btn">START MISSION</button>
         </div>
     </div>
 
     <script>
-        const safeStorage = {
-            getItem: function(key) {
-                try {
-                    return localStorage.getItem(key);
-                } catch (e) {
-                    return this.mem[key] || null;
-                }
-            },
-            setItem: function(key, value) {
-                try {
-                    localStorage.setItem(key, value);
-                } catch (e) {
-                    this.mem[key] = String(value);
-                }
-            },
-            mem: {}
-        };
+        const TABLE_URL = "https://oesol.dev/v1/t/42gnkbqzue6f";
 
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'neon-shooter-v1';
-        let audioCtx;
+        // 안전 로컬 스토리지 Wrapper
+        const safeStorage = {
+            mem: {},
+            getItem(key) {
+                try { return localStorage.getItem(key); } catch (e) { return this.mem[key] || null; }
+            },
+            setItem(key, value) {
+                try { localStorage.setItem(key, value); } catch (e) { this.mem[key] = String(value); }
+            }
+        };
 
         const canvas = document.getElementById('gameCanvas');
         const ctx = canvas.getContext('2d');
@@ -562,8 +1178,14 @@
         const titleText = document.getElementById('title');
         const messageText = document.getElementById('message');
 
+        const nameLabel = document.getElementById('nameLabel');
+        const pilotNameInput = document.getElementById('pilotNameInput');
         const shopCoinBalance = document.getElementById('shopCoinBalance');
+        const lobbyCoinBalance = document.getElementById('lobbyCoinBalance');
         const gameCoinText = document.getElementById('game-coin-text');
+        const openShopBtn = document.getElementById('openShopBtn');
+        const closeShopBtn = document.getElementById('closeShopBtn');
+        const shopModal = document.getElementById('shopModal');
         const upgradeWeaponBtn = document.getElementById('upgradeWeaponBtn');
         const upgradeHpBtn = document.getElementById('upgradeHpBtn');
         const upgradeNukeBtn = document.getElementById('upgradeNukeBtn');
@@ -571,12 +1193,40 @@
         const p2SkinContainer = document.getElementById('p2-skin-container');
         const p2SkinTitle = document.getElementById('p2-skin-title');
         const localToast = document.getElementById('localToast');
-
         const modeSingleBtn = document.getElementById('modeSingleBtn');
         const modeCoopBtn = document.getElementById('modeCoopBtn');
 
+        const tabSingleRank = document.getElementById('tabSingleRank');
+        const tabCoopRank = document.getElementById('tabCoopRank');
+        const rankingList = document.getElementById('rankingList');
+
+        // 과일 이름 + 오늘 날짜(YYMMDD) 기본 파일럿 명칭 생성기
+        const fruitNames = ['사과', '딸기', '바나나', '포도', '오렌지', '복숭아', '수박', '망고', '키위', '체리', '블루베리', '레몬'];
+        let lastFruitIndex = -1;
+        function generateDefaultPilotName() {
+            const now = new Date();
+            const yy = String(now.getFullYear()).slice(-2);
+            const mm = String(now.getMonth() + 1).padStart(2, '0');
+            const dd = String(now.getDate()).padStart(2, '0');
+            let idx = Math.floor(Math.random() * fruitNames.length);
+            if (idx === lastFruitIndex && fruitNames.length > 1) {
+                idx = (idx + 1) % fruitNames.length;
+            }
+            lastFruitIndex = idx;
+            return `${fruitNames[idx]}${yy}${mm}${dd}`;
+        }
+        let defaultSingleName = generateDefaultPilotName();
+        pilotNameInput.value = defaultSingleName;
+
+        // 저장된 상태 및 게임 핵심 상태 변수 초기화
         let savedCoins = parseInt(safeStorage.getItem('neon_space_coins') || '0', 10);
-        let gameMode = 'single'; 
+        let highScore = parseInt(safeStorage.getItem('neon_space_highscore') || '0', 10);
+        highScoreElement.innerText = highScore;
+
+        let gameMode = 'single';
+        let currentRankTab = 'single';
+        let cloudRecords = [];
+        let lastRowId = 0;
 
         let permanentUpgrades = {
             weaponLevel: parseInt(safeStorage.getItem('neon_up_weapon') || '1', 10),
@@ -587,377 +1237,182 @@
         let unlockedSkins;
         try {
             unlockedSkins = JSON.parse(safeStorage.getItem('neon_unlocked_skins') || '{"p1":["robot"],"p2":["striped_robot"]}');
-        } catch(e) {
-            unlockedSkins = {p1:["robot"], p2:["striped_robot"]};
+        } catch (e) {
+            unlockedSkins = { p1: ["robot"], p2: ["striped_robot"] };
         }
         let selectedSkinP1 = safeStorage.getItem('neon_selected_p1') || 'robot';
         let selectedSkinP2 = safeStorage.getItem('neon_selected_p2') || 'striped_robot';
 
         const skinsData = {
             p1: [
-                { id: 'robot', name: '제미니 1호 (기본)', cost: 0, icon: '🛸', desc: '둥근 헤드 시그니처' },
-                { id: 'dragon', name: '네온 드래곤', cost: 100, icon: '⚡', desc: '윙 엔진 불꽃 가동' },
-                { id: 'ghost', name: '스페이스 고스트', cost: 250, icon: '🌌', desc: '공전 위성 드론 가동' }
+                { id: 'robot', name: '제미니 1호 (기본)', cost: 0, icon: '🛸' },
+                { id: 'dragon', name: '네온 드래곤', cost: 100, icon: '⚡' },
+                { id: 'ghost', name: '스페이스 고스트', cost: 250, icon: '🌌' }
             ],
             p2: [
-                { id: 'striped_robot', name: '제미니 2호 (기본)', cost: 0, icon: '🤖', desc: '줄무늬 다리 바퀴발' },
-                { id: 'phoenix', name: '피닉스 파이터', cost: 150, icon: '🔥', desc: '활강형 네온 날개 전개' },
-                { id: 'defender', name: '헤비 디펜더', cost: 300, icon: '🛡️', desc: '전방 고밀도 육각 실드' }
+                { id: 'striped_robot', name: '제미니 2호 (기본)', cost: 0, icon: '🤖' },
+                { id: 'phoenix', name: '피닉스 파이터', cost: 150, icon: '🔥' },
+                { id: 'defender', name: '헤비 디펜더', cost: 300, icon: '🛡️' }
             ]
         };
 
+        // 핵심 게임 루프 및 상태 변수
         let gameActive = false;
+        let isVictoryEnding = false;
+        let endingTimer = 0;
         let score = 0;
-        let highScore = 0;
         let animationId;
-        
         let bossCount = 0;
-        let nextBossScore = 1000; 
-        const TOTAL_BOSSES = 5; 
-        let nukeFlashAlpha = 0; 
+        let nextBossInterval = 1000;
+        let nextBossScore = 1000;
+        const TOTAL_BOSSES = 5;
+        let nukeFlashAlpha = 0;
 
         const keysPressed = {
-            ArrowUp: false,
-            ArrowDown: false,
-            ArrowLeft: false,
-            ArrowRight: false,
-            w: false,
-            a: false,
-            s: false,
-            d: false
+            ArrowUp: false, ArrowDown: false, ArrowLeft: false, ArrowRight: false,
+            w: false, a: false, s: false, d: false
         };
 
+        let entities = {
+            player1: {
+                x: 0, y: 0, radius: 15, color: '#00f3ff',
+                targetX: 0, targetY: 0, speed: 0.2,
+                powerLevel: 1,
+                invincible: false, invincibleTime: 0,
+                laserActive: false, laserEndTime: 0,
+                speedBoostUntil: 0
+            },
+            player2: {
+                x: 0, y: 0, radius: 15, color: '#ff2a85',
+                powerLevel: 1,
+                invincible: false, invincibleTime: 0,
+                laserActive: false, laserEndTime: 0,
+                speedBoostUntil: 0
+            },
+            hp: 5, maxHp: 5,
+            nukes: 2,
+            bullets: [], enemyBullets: [], enemies: [], eliteEnemies: [],
+            bosses: [], items: [], particles: [], stars: [], coins: []
+        };
+
+        // 오디오 시스템
+        let audioCtx = null;
         function initAudio() {
             if (!audioCtx) {
-                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (AudioContext) audioCtx = new AudioContext();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
             }
         }
 
         function playSound(type) {
             if (!audioCtx) return;
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-            osc.connect(gain);
-            gain.connect(audioCtx.destination);
-            const now = audioCtx.currentTime;
+            try {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                const now = audioCtx.currentTime;
 
-            switch(type) {
-                case 'explosion':
-                    osc.type = 'sawtooth';
-                    osc.frequency.setValueAtTime(150, now);
-                    osc.frequency.exponentialRampToValueAtTime(0.01, now + 0.5);
-                    gain.gain.setValueAtTime(0.1, now);
-                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
-                    osc.start(); osc.stop(now + 0.5);
-                    break;
-                case 'nuke':
-                    osc.type = 'sawtooth';
-                    osc.frequency.setValueAtTime(280, now);
-                    osc.frequency.exponentialRampToValueAtTime(8, now + 1.8);
-                    gain.gain.setValueAtTime(0.4, now);
-                    gain.gain.linearRampToValueAtTime(0, now + 1.8);
-                    osc.start(); osc.stop(now + 1.8);
-                    break;
-                case 'item':
-                    osc.type = 'square';
-                    osc.frequency.setValueAtTime(400, now);
-                    osc.frequency.exponentialRampToValueAtTime(1200, now + 0.2);
-                    gain.gain.setValueAtTime(0.05, now);
-                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
-                    osc.start(); osc.stop(now + 0.2);
-                    break;
-                case 'laser':
-                    osc.type = 'sine';
-                    osc.frequency.setValueAtTime(800, now);
-                    osc.frequency.exponentialRampToValueAtTime(400, now + 0.1);
-                    gain.gain.setValueAtTime(0.03, now);
-                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
-                    osc.start(); osc.stop(now + 0.1);
-                    break;
-                case 'synergyLaser':
-                    osc.type = 'sawtooth';
-                    osc.frequency.setValueAtTime(120, now);
-                    osc.frequency.linearRampToValueAtTime(180, now + 0.15);
-                    gain.gain.setValueAtTime(0.08, now);
-                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
-                    osc.start(); osc.stop(now + 0.15);
-                    break;
-                case 'bossLaserCharge':
-                    osc.type = 'square';
-                    osc.frequency.setValueAtTime(900, now);
-                    osc.frequency.linearRampToValueAtTime(200, now + 1.2);
-                    gain.gain.setValueAtTime(0.1, now);
-                    gain.gain.linearRampToValueAtTime(0.01, now + 1.2);
-                    osc.start(); osc.stop(now + 1.2);
-                    break;
-                case 'bossLaserFire':
-                    osc.type = 'sawtooth';
-                    osc.frequency.setValueAtTime(320, now);
-                    osc.frequency.linearRampToValueAtTime(180, now + 2.0);
-                    gain.gain.setValueAtTime(0.2, now);
-                    gain.gain.linearRampToValueAtTime(0, now + 2.0);
-                    osc.start(); osc.stop(now + 2.0);
-                    break;
-                case 'gameOver':
-                    osc.type = 'sawtooth';
-                    osc.frequency.setValueAtTime(200, now);
-                    osc.frequency.linearRampToValueAtTime(50, now + 1.5);
-                    gain.gain.setValueAtTime(0.2, now);
-                    gain.gain.linearRampToValueAtTime(0, now + 1.5);
-                    osc.start(); osc.stop(now + 1.5);
-                    break;
-            }
-        }
-
-        let entities = {
-            player1: {
-                x: 0, y: 0, radius: 15, color: '#00f3ff',
-                targetX: 0, targetY: 0, speed: 0.18,
-                powerLevel: 1, 
-                invincible: false, invincibleTime: 0,
-                laserActive: false, laserEndTime: 0
-            },
-            player2: {
-                x: 0, y: 0, radius: 15, color: '#ff00ff', 
-                speed: 7, 
-                powerLevel: 1,
-                invincible: false, invincibleTime: 0,
-                laserActive: false, laserEndTime: 0
-            },
-            hp: 5, maxHp: 5,
-            nukes: 2,
-            bullets: [], enemyBullets: [], enemies: [], items: [], particles: [], stars: [], bosses: [],
-            coins: []
-        };
-
-        function resize() {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-        }
-
-        window.addEventListener('resize', resize);
-
-        function createStars() {
-            entities.stars = [];
-            for (let i = 0; i < 120; i++) {
-                entities.stars.push({
-                    x: Math.random() * canvas.width,
-                    y: Math.random() * canvas.height,
-                    size: Math.random() * 2,
-                    speed: Math.random() * 3 + 1
-                });
-            }
-        }
-
-        function updateShopUI() {
-            shopCoinBalance.innerText = savedCoins;
-            gameCoinText.innerText = savedCoins;
-
-            const weaponCost = permanentUpgrades.weaponLevel * 60;
-            if (permanentUpgrades.weaponLevel >= 5) {
-                upgradeWeaponBtn.innerText = "MAX 단계";
-                upgradeWeaponBtn.disabled = true;
-            } else {
-                upgradeWeaponBtn.innerText = `강화 (${weaponCost} 🪙)`;
-                upgradeWeaponBtn.disabled = savedCoins < weaponCost;
-            }
-
-            const hpCost = permanentUpgrades.maxHp * 80;
-            if (permanentUpgrades.maxHp >= 8) {
-                upgradeHpBtn.innerText = "MAX 단계";
-                upgradeHpBtn.disabled = true;
-            } else {
-                upgradeHpBtn.innerText = `강화 (${hpCost} 🪙)`;
-                upgradeHpBtn.disabled = savedCoins < hpCost;
-            }
-
-            const nukeCost = permanentUpgrades.nukes * 100;
-            if (permanentUpgrades.nukes >= 5) {
-                upgradeNukeBtn.innerText = "MAX 단계";
-                upgradeNukeBtn.disabled = true;
-            } else {
-                upgradeNukeBtn.innerText = `강화 (${nukeCost} 🪙)`;
-                upgradeNukeBtn.disabled = savedCoins < nukeCost;
-            }
-
-            renderSkinsShop();
-        }
-
-        function buyUpgrade(type) {
-            initAudio();
-            if (type === 'weapon') {
-                const cost = permanentUpgrades.weaponLevel * 60;
-                if (savedCoins >= cost && permanentUpgrades.weaponLevel < 5) {
-                    savedCoins -= cost;
-                    permanentUpgrades.weaponLevel++;
-                    safeStorage.setItem('neon_up_weapon', permanentUpgrades.weaponLevel);
-                    playSound('item');
-                    localToast.innerText = `⚡ 무기 시작 레벨이 Lv.${permanentUpgrades.weaponLevel}(으)로 강화되었습니다!`;
+                switch (type) {
+                    case 'explosion':
+                        osc.type = 'sawtooth';
+                        osc.frequency.setValueAtTime(150, now);
+                        osc.frequency.exponentialRampToValueAtTime(0.01, now + 0.4);
+                        gain.gain.setValueAtTime(0.08, now);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+                        osc.start(); osc.stop(now + 0.4);
+                        break;
+                    case 'nuke':
+                        osc.type = 'sawtooth';
+                        osc.frequency.setValueAtTime(280, now);
+                        osc.frequency.exponentialRampToValueAtTime(10, now + 1.5);
+                        gain.gain.setValueAtTime(0.3, now);
+                        gain.gain.linearRampToValueAtTime(0, now + 1.5);
+                        osc.start(); osc.stop(now + 1.5);
+                        break;
+                    case 'item':
+                        osc.type = 'square';
+                        osc.frequency.setValueAtTime(450, now);
+                        osc.frequency.exponentialRampToValueAtTime(1100, now + 0.18);
+                        gain.gain.setValueAtTime(0.05, now);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+                        osc.start(); osc.stop(now + 0.18);
+                        break;
+                    case 'laser':
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(800, now);
+                        osc.frequency.exponentialRampToValueAtTime(400, now + 0.08);
+                        gain.gain.setValueAtTime(0.02, now);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+                        osc.start(); osc.stop(now + 0.08);
+                        break;
+                    case 'synergyLaser':
+                        osc.type = 'sawtooth';
+                        osc.frequency.setValueAtTime(130, now);
+                        osc.frequency.linearRampToValueAtTime(190, now + 0.12);
+                        gain.gain.setValueAtTime(0.06, now);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+                        osc.start(); osc.stop(now + 0.12);
+                        break;
+                    case 'gameOver':
+                        osc.type = 'sawtooth';
+                        osc.frequency.setValueAtTime(200, now);
+                        osc.frequency.linearRampToValueAtTime(50, now + 1.2);
+                        gain.gain.setValueAtTime(0.15, now);
+                        gain.gain.linearRampToValueAtTime(0, now + 1.2);
+                        osc.start(); osc.stop(now + 1.2);
+                        break;
+                    case 'victory':
+                        const notes = [523.25, 659.25, 783.99, 1046.50];
+                        notes.forEach((freq, idx) => {
+                            const o = audioCtx.createOscillator();
+                            const g = audioCtx.createGain();
+                            o.type = 'triangle';
+                            o.connect(g);
+                            g.connect(audioCtx.destination);
+                            o.frequency.setValueAtTime(freq, now + idx * 0.18);
+                            g.gain.setValueAtTime(0.12, now + idx * 0.18);
+                            g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.18 + 0.45);
+                            o.start(now + idx * 0.18);
+                            o.stop(now + idx * 0.18 + 0.45);
+                        });
+                        break;
                 }
-            } else if (type === 'hp') {
-                const cost = permanentUpgrades.maxHp * 80;
-                if (savedCoins >= cost && permanentUpgrades.maxHp < 8) {
-                    savedCoins -= cost;
-                    permanentUpgrades.maxHp++;
-                    safeStorage.setItem('neon_up_maxhp', permanentUpgrades.maxHp);
-                    playSound('item');
-                    localToast.innerText = `🛡️ 시작 최대 체력이 ${permanentUpgrades.maxHp}칸으로 증가했습니다!`;
-                }
-            } else if (type === 'nuke') {
-                const cost = permanentUpgrades.nukes * 100;
-                if (savedCoins >= cost && permanentUpgrades.nukes < 5) {
-                    savedCoins -= cost;
-                    permanentUpgrades.nukes++;
-                    safeStorage.setItem('neon_up_nukes', permanentUpgrades.nukes);
-                    playSound('item');
-                    localToast.innerText = `☢️ 시작 핵무기 개수가 ${permanentUpgrades.nukes}개로 증가했습니다!`;
-                }
-            }
-            safeStorage.setItem('neon_space_coins', savedCoins);
-            updateShopUI();
+            } catch (e) {}
         }
 
-        upgradeWeaponBtn.onclick = () => buyUpgrade('weapon');
-        upgradeHpBtn.onclick = () => buyUpgrade('hp');
-        upgradeNukeBtn.onclick = () => buyUpgrade('nuke');
-
-        function renderSkinsShop() {
-            p1SkinContainer.innerHTML = '';
-            skinsData.p1.forEach(skin => {
-                const isOwned = unlockedSkins.p1.includes(skin.id);
-                const isSelected = selectedSkinP1 === skin.id;
-                const card = document.createElement('div');
-                card.className = `skin-card ${isOwned ? 'owned' : ''} ${isSelected ? 'selected' : ''}`;
-                card.innerHTML = `
-                    <div class="skin-icon">${skin.icon}</div>
-                    <div class="skin-name">${skin.name}</div>
-                    <div class="skin-cost">${isOwned ? '장착하기' : skin.cost + ' 🪙'}</div>
-                `;
-                card.onclick = () => {
-                    initAudio();
-                    if (isOwned) {
-                        selectedSkinP1 = skin.id;
-                        safeStorage.setItem('neon_selected_p1', selectedSkinP1);
-                        localToast.innerText = `🛸 1P가 [${skin.name}] 기체로 교체되었습니다.`;
-                    } else {
-                        if (savedCoins >= skin.cost) {
-                            savedCoins -= skin.cost;
-                            unlockedSkins.p1.push(skin.id);
-                            selectedSkinP1 = skin.id;
-                            safeStorage.setItem('neon_space_coins', savedCoins);
-                            safeStorage.setItem('neon_unlocked_skins', JSON.stringify(unlockedSkins));
-                            safeStorage.setItem('neon_selected_p1', selectedSkinP1);
-                            playSound('item');
-                            localToast.innerText = `🎉 1P [${skin.name}] 기체를 획득 및 장착했습니다!`;
-                        } else {
-                            localToast.innerText = `🪙 코인이 부족합니다! 적을 처치해 더 획득하세요.`;
-                        }
-                    }
-                    updateShopUI();
-                };
-                p1SkinContainer.appendChild(card);
-            });
-
-            p2SkinContainer.innerHTML = '';
-            if (gameMode === 'coop') {
-                p2SkinContainer.classList.remove('hidden');
-                p2SkinTitle.classList.remove('hidden');
-                skinsData.p2.forEach(skin => {
-                    const isOwned = unlockedSkins.p2.includes(skin.id);
-                    const isSelected = selectedSkinP2 === skin.id;
-                    const card = document.createElement('div');
-                    card.className = `skin-card ${isOwned ? 'owned' : ''} ${isSelected ? 'selected' : ''}`;
-                    card.innerHTML = `
-                        <div class="skin-icon">${skin.icon}</div>
-                        <div class="skin-name">${skin.name}</div>
-                        <div class="skin-cost">${isOwned ? '장착하기' : skin.cost + ' 🪙'}</div>
-                    `;
-                    card.onclick = () => {
-                        initAudio();
-                        if (isOwned) {
-                            selectedSkinP2 = skin.id;
-                            safeStorage.setItem('neon_selected_p2', selectedSkinP2);
-                            localToast.innerText = `🤖 2P가 [${skin.name}] 기체로 교체되었습니다.`;
-                        } else {
-                            if (savedCoins >= skin.cost) {
-                                savedCoins -= skin.cost;
-                                unlockedSkins.p2.push(skin.id);
-                                selectedSkinP2 = skin.id;
-                                safeStorage.setItem('neon_space_coins', savedCoins);
-                                safeStorage.setItem('neon_unlocked_skins', JSON.stringify(unlockedSkins));
-                                safeStorage.setItem('neon_selected_p2', selectedSkinP2);
-                                playSound('item');
-                                localToast.innerText = `🎉 2P [${skin.name}] 기체를 획득 및 장착했습니다!`;
-                            } else {
-                                localToast.innerText = `🪙 코인이 부족합니다! 적을 처치해 더 획득하세요.`;
-                            }
-                        }
-                        updateShopUI();
-                    };
-                    p2SkinContainer.appendChild(card);
-                });
-            } else {
-                p2SkinContainer.classList.add('hidden');
-                p2SkinTitle.classList.add('hidden');
-            }
+        // 스테이지별 적 총알 속도 (1스테이지 0, 2~5스테이지 단계적 증가)
+        function getStageBulletSpeed() {
+            const stage = Math.min(bossCount + 1, 5);
+            if (stage <= 1) return 0;
+            const speeds = [0, 3.6, 4.8, 6.2, 7.6];
+            return speeds[stage - 1];
         }
 
-        modeSingleBtn.onclick = () => {
-            gameMode = 'single';
-            modeSingleBtn.classList.add('selected');
-            modeCoopBtn.classList.remove('selected');
-            weaponLvP2UI.classList.add('hidden');
-            localToast.innerText = "🛸 1인 기동전 규격 인가. 마우스로 기체를 움직여 적들을 제압하십시오.";
-            playSound('item');
-            updateShopUI();
-        };
-
-        modeCoopBtn.onclick = () => {
-            gameMode = 'coop';
-            modeCoopBtn.classList.add('selected');
-            modeSingleBtn.classList.remove('selected');
-            weaponLvP2UI.classList.remove('hidden');
-            localToast.innerText = "🤖 2인 전술 협동 모듈 승인. 1P(마우스)와 2P(방향키)가 협력하여 대형을 구축합니다.";
-            playSound('item');
-            updateShopUI();
-        };
-
-        function init() {
-            resize();
-            createStars();
-            
-            entities.player1.x = canvas.width / 2 - (gameMode === 'coop' ? 50 : 0);
-            entities.player1.y = canvas.height * 0.8;
-            entities.player1.targetX = entities.player1.x;
-            entities.player1.targetY = entities.player1.y;
-
-            entities.player2.x = canvas.width / 2 + 50;
-            entities.player2.y = canvas.height * 0.8;
-        }
-
+        // 게임 개체 클래스 정의
         class Particle {
             constructor(x, y, color) {
                 this.x = x; this.y = y; this.color = color;
-                this.radius = Math.random() * 5;
-                this.velocity = { x: (Math.random() - 0.5) * 12, y: (Math.random() - 0.5) * 12 };
+                this.radius = Math.random() * 4 + 1;
+                this.velocity = { x: (Math.random() - 0.5) * 10, y: (Math.random() - 0.5) * 10 };
                 this.alpha = 1;
             }
-            update() { this.x += this.velocity.x; this.y += this.velocity.y; this.alpha -= 0.02; }
+            update() { this.x += this.velocity.x; this.y += this.velocity.y; this.alpha -= 0.025; }
             draw() {
-                ctx.save(); ctx.globalAlpha = this.alpha; ctx.fillStyle = this.color;
+                ctx.save(); ctx.globalAlpha = Math.max(0, this.alpha); ctx.fillStyle = this.color;
                 ctx.beginPath(); ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2); ctx.fill(); ctx.restore();
             }
         }
 
         class Bullet {
-            constructor(x, y, vx = 0, vy = -14, color = '#ff00ff') {
+            constructor(x, y, vx = 0, vy = -14, color = '#00f3ff') {
                 this.x = x; this.y = y; this.radius = 4;
                 this.color = color; this.velocity = { x: vx, y: vy };
             }
-            update() { 
-                this.x += this.velocity.x;
-                this.y += this.velocity.y; 
-            }
+            update() { this.x += this.velocity.x; this.y += this.velocity.y; }
             draw() {
                 ctx.fillStyle = this.color; ctx.shadowBlur = 10; ctx.shadowColor = this.color;
                 ctx.beginPath(); ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0;
@@ -965,1081 +1420,621 @@
         }
 
         class EnemyBullet {
-            constructor(x, y, vx = 0, vy = 7) {
-                this.x = x; this.y = y; this.radius = 6;
-                this.color = '#fefe33'; this.velocity = { x: vx, y: vy };
+            constructor(x, y, vx = 0, vy = 5, radius = 6, color = '#ff1e56') {
+                this.x = x; this.y = y; this.radius = radius;
+                this.color = color; this.velocity = { x: vx, y: vy };
             }
             update() { this.x += this.velocity.x; this.y += this.velocity.y; }
             draw() {
-                ctx.fillStyle = this.color; ctx.shadowBlur = 15; ctx.shadowColor = this.color;
-                ctx.beginPath(); ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0;
+                ctx.save();
+                ctx.fillStyle = this.color; ctx.shadowBlur = 14; ctx.shadowColor = this.color;
+                ctx.beginPath(); ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2); ctx.fill();
+                ctx.restore();
             }
         }
 
         class Coin {
             constructor(x, y) {
-                this.x = x;
-                this.y = y;
-                this.radius = 8;
-                this.color = 'var(--neon-yellow)';
-                this.speedY = Math.random() * 2 + 5; 
+                this.x = x; this.y = y; this.radius = 8;
+                this.color = '#fefe33';
+                this.vx = (Math.random() - 0.5) * 4.5;
+                this.vy = -(Math.random() * 2.5 + 3.5);
+                this.gravity = 0.22;
+                this.maxFallSpeed = 5.5;
                 this.angle = Math.random() * Math.PI * 2;
-                this.spinSpeed = Math.random() * 0.1 + 0.05;
+                this.spinSpeed = 0.08;
             }
             update() {
-                this.y += this.speedY;
+                this.x += this.vx;
+                this.vx *= 0.96;
+                this.vy = Math.min(this.maxFallSpeed, this.vy + this.gravity);
+                this.y += this.vy;
                 this.angle += this.spinSpeed;
-
                 const p1 = entities.player1;
-                const d1 = Math.hypot(p1.x - this.x, p1.y - this.y);
-                if (d1 < 140) {
-                    this.x += (p1.x - this.x) * 0.15;
-                    this.y += (p1.y - this.y) * 0.15;
+                if (Math.hypot(p1.x - this.x, p1.y - this.y) < 150) {
+                    this.x += (p1.x - this.x) * 0.16;
+                    this.y += (p1.y - this.y) * 0.16;
                 }
-
                 if (gameMode === 'coop') {
                     const p2 = entities.player2;
-                    const d2 = Math.hypot(p2.x - this.x, p2.y - this.y);
-                    if (d2 < 140) {
-                        this.x += (p2.x - this.x) * 0.15;
-                        this.y += (p2.y - this.y) * 0.15;
+                    if (Math.hypot(p2.x - this.x, p2.y - this.y) < 150) {
+                        this.x += (p2.x - this.x) * 0.16;
+                        this.y += (p2.y - this.y) * 0.16;
                     }
                 }
             }
             draw() {
                 ctx.save();
                 ctx.translate(this.x, this.y);
-                ctx.rotate(this.angle);
                 ctx.strokeStyle = this.color;
                 ctx.lineWidth = 2.5;
-                ctx.shadowBlur = 12;
+                ctx.shadowBlur = 10;
                 ctx.shadowColor = this.color;
-                
                 ctx.beginPath();
-                ctx.ellipse(0, 0, this.radius, this.radius * 0.4, 0, 0, Math.PI * 2);
+                ctx.ellipse(0, 0, this.radius, Math.max(2, Math.abs(Math.cos(this.angle)) * this.radius), 0, 0, Math.PI * 2);
                 ctx.stroke();
-
-                ctx.fillStyle = "white";
-                ctx.font = "bold 9px Arial";
-                ctx.textAlign = "center";
-                ctx.textBaseline = "middle";
-                ctx.fillText("$", 0, 0);
-
+                ctx.fillStyle = 'white';
+                ctx.font = 'bold 9px Arial';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('$', 0, 0);
                 ctx.restore();
             }
         }
 
         class Enemy {
-            constructor() {
-                const level = score / 5000;
-                this.type = Math.random() < 0.35 ? 'square' : 'circle';
-                this.radius = Math.random() * 10 + (this.type === 'square' ? 18 : 12);
-                this.x = Math.random() * (canvas.width - this.radius * 4) + this.radius * 2;
-                this.startX = this.x;
-                this.y = -this.radius * 2;
-                this.color = this.type === 'square' ? '#ff00ff' : `hsl(${Math.random() * 60 + 180}, 80%, 60%)`;
-                
-                this.maxHp = this.type === 'square' ? 4 : 1;
-                this.hp = this.maxHp;
+            constructor(forcedType = null, spawnX = null, spawnY = null) {
+                const stage = bossCount + 1;
+                const availableTypes = ['straight'];
+                if (stage >= 2) availableTypes.push('zigzag');
+                if (stage >= 3) availableTypes.push('slow_tank');
+                if (stage >= 4) availableTypes.push('carrier');
+
+                this.enemyType = forcedType || availableTypes[Math.floor(Math.random() * availableTypes.length)];
+                this.type = (this.enemyType === 'slow_tank' || this.enemyType === 'carrier') ? 'square' : 'circle';
                 this.hitFlashTime = 0;
-
-                const patterns = ['straight', 'sine', 'zigzag'];
-                this.pattern = patterns[Math.floor(Math.random() * patterns.length)];
-                
-                this.speedY = Math.random() * (2 + level) + (1.5 + level);
-                this.speedX = (Math.random() - 0.5) * 4;
-                this.phase = Math.random() * Math.PI * 2;
-                this.phaseSpeed = Math.random() * 0.04 + 0.02;
-                this.amplitude = Math.random() * 50 + 40;
-
-                this.shootInterval = Math.max(1200 - (level * 50), 500);
                 this.lastShot = Date.now() + Math.random() * 1000;
-            }
-            update() { 
-                this.phase += this.phaseSpeed;
+                this.lastSpawnMinion = Date.now() + 1200;
 
-                if (this.pattern === 'straight') {
+                if (this.enemyType === 'straight') {
+                    this.radius = 22.5;
+                    this.x = spawnX !== null ? spawnX : Math.random() * (canvas.width - 70) + 35;
+                    this.y = spawnY !== null ? spawnY : -35;
+                    this.color = '#00f3ff';
+                    this.maxHp = 1;
+                    this.speedY = 2.6;
+                } else if (this.enemyType === 'zigzag') {
+                    this.radius = 16;
+                    this.x = Math.random() * (canvas.width - 120) + 60;
+                    this.y = -30;
+                    this.color = '#bc13fe';
+                    this.maxHp = 2;
+                    this.speedY = 1.4;
+                    this.speedX = (Math.random() < 0.5 ? 1 : -1) * 3.0;
+                    this.lastTurn = Date.now();
+                } else if (this.enemyType === 'slow_tank') {
+                    this.radius = 23;
+                    this.x = Math.random() * (canvas.width - 180) + 90;
+                    this.y = -40;
+                    this.color = '#ff00ff';
+                    this.maxHp = 6;
+                    this.speedY = 1.3;
+                    this.nDirX = this.x < canvas.width / 2 ? 1 : -1;
+                    this.nPhase = 0; // 0: 첫 번째 수직 하강, 1: 대각선 상승, 2: 두 번째 하강
+                    this.nPhaseStart = Date.now();
+                } else if (this.enemyType === 'carrier') {
+                    this.radius = 26;
+                    const fromLeft = Math.random() < 0.5;
+                    this.x = fromLeft ? -30 : canvas.width + 30;
+                    this.y = 85 + Math.random() * 45;
+                    this.color = '#ffae00';
+                    this.maxHp = 7;
+                    this.speedX = fromLeft ? 2.1 : -2.1;
+                    this.speedY = 0;
+                } else if (this.enemyType === 'alien') {
+                    this.radius = 17;
+                    this.x = spawnX !== null ? spawnX : Math.random() * (canvas.width - 80) + 40;
+                    this.y = spawnY !== null ? spawnY : -30;
+                    this.color = '#39ff14';
+                    this.maxHp = 2;
+                    this.speedY = 1.25;
+                    this.swayPhase = Math.random() * Math.PI * 2;
+                    this.lastShot = Date.now() + 900;
+                }
+                this.hp = this.maxHp;
+            }
+            update() {
+                const now = Date.now();
+                const stage = bossCount + 1;
+
+                if (this.enemyType === 'straight') {
                     this.y += this.speedY;
-                } else if (this.pattern === 'sine') {
-                    this.y += this.speedY * 0.8;
-                    this.x = this.startX + Math.sin(this.phase) * this.amplitude;
-                } else if (this.pattern === 'zigzag') {
+                } else if (this.enemyType === 'zigzag') {
                     this.y += this.speedY;
                     this.x += this.speedX;
-                    if (this.x < this.radius || this.x > canvas.width - this.radius) {
+                    if (now - this.lastTurn > 750 || this.x < this.radius + 20 || this.x > canvas.width - this.radius - 20) {
                         this.speedX *= -1;
+                        this.lastTurn = now;
                     }
+                } else if (this.enemyType === 'slow_tank') {
+                    // N자 모양 기동: 아래로 하강(0) -> 대각선 위로 상승(1) -> 다시 아래로 하강(2) 반복
+                    const elapsed = now - this.nPhaseStart;
+                    if (this.nPhase === 0) {
+                        this.y += this.speedY * 1.1;
+                        if (elapsed > 1400) {
+                            this.nPhase = 1;
+                            this.nPhaseStart = now;
+                        }
+                    } else if (this.nPhase === 1) {
+                        this.y -= this.speedY * 0.85;
+                        this.x += this.nDirX * 2.2;
+                        if (this.x < this.radius + 25 || this.x > canvas.width - this.radius - 25) {
+                            this.nDirX *= -1;
+                        }
+                        if (elapsed > 1100) {
+                            this.nPhase = 2;
+                            this.nPhaseStart = now;
+                        }
+                    } else {
+                        this.y += this.speedY * 1.1;
+                        if (elapsed > 1400) {
+                            this.nPhase = 1;
+                            this.nPhaseStart = now;
+                        }
+                    }
+                } else if (this.enemyType === 'carrier') {
+                    this.x += this.speedX;
+                    if (now - this.lastSpawnMinion > 2600 && this.x > 40 && this.x < canvas.width - 40) {
+                        entities.enemies.push(new Enemy('straight', this.x, this.y + 20));
+                        this.lastSpawnMinion = now;
+                    }
+                } else if (this.enemyType === 'alien') {
+                    this.swayPhase += 0.04;
+                    this.y += this.speedY;
+                    this.x += Math.sin(this.swayPhase) * 1.2;
+                    this.x = Math.max(this.radius + 15, Math.min(canvas.width - this.radius - 15, this.x));
+
+                    // 발사 순간의 플레이어 좌표를 포착하여 느린 직선 탄환 발사 (유도탄 아님)
+                    if (now - this.lastShot > 2200) {
+                        const targetP = (gameMode === 'coop' && Math.random() < 0.5) ? entities.player2 : entities.player1;
+                        const angle = Math.atan2(targetP.y - this.y, targetP.x - this.x);
+                        const slowBulletSpeed = 2.3;
+                        entities.enemyBullets.push(
+                            new EnemyBullet(this.x, this.y + this.radius, Math.cos(angle) * slowBulletSpeed, Math.sin(angle) * slowBulletSpeed, 6, '#39ff14')
+                        );
+                        this.lastShot = now;
+                    }
+                    return;
                 }
 
-                if (Date.now() - this.lastShot > this.shootInterval) {
-                    entities.enemyBullets.push(new EnemyBullet(this.x, this.y + this.radius));
-                    this.lastShot = Date.now();
+                // 스테이지 1에서는 일반 적이 총알을 쏘지 않음
+                if (stage >= 2) {
+                    const bSpeed = getStageBulletSpeed();
+                    const interval = this.enemyType === 'carrier' ? 2500 : 1500;
+                    if (now - this.lastShot > interval) {
+                        entities.enemyBullets.push(new EnemyBullet(this.x, this.y + this.radius, 0, bSpeed));
+                        this.lastShot = now;
+                    }
                 }
             }
             draw() {
                 ctx.save();
-                ctx.shadowBlur = 15;
-                
-                const isFlashing = Date.now() < this.hitFlashTime;
-                const activeColor = isFlashing ? '#ffffff' : this.color;
-                
+                const activeColor = Date.now() < this.hitFlashTime ? '#ffffff' : this.color;
                 ctx.strokeStyle = activeColor;
+                ctx.shadowBlur = 12;
                 ctx.shadowColor = activeColor;
                 ctx.lineWidth = 3;
 
-                if (this.type === 'circle') {
+                if (this.enemyType === 'straight') {
+                    ctx.beginPath(); ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2); ctx.stroke();
+                } else if (this.enemyType === 'zigzag') {
                     ctx.beginPath();
-                    ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                    ctx.moveTo(this.x, this.y + this.radius);
+                    ctx.lineTo(this.x - this.radius, this.y - this.radius);
+                    ctx.lineTo(this.x + this.radius, this.y - this.radius);
+                    ctx.closePath(); ctx.stroke();
+                } else if (this.enemyType === 'slow_tank') {
+                    ctx.strokeRect(this.x - this.radius, this.y - this.radius, this.radius * 2, this.radius * 2);
+                } else if (this.enemyType === 'carrier') {
+                    ctx.beginPath();
+                    ctx.ellipse(this.x, this.y, this.radius * 1.3, this.radius * 0.65, 0, 0, Math.PI * 2);
                     ctx.stroke();
+                } else if (this.enemyType === 'alien') {
+                    // 외계인 유닛 전용 실루엣 (역삼각 두상 + 양쪽 눈)
                     ctx.beginPath();
-                    ctx.arc(this.x, this.y, this.radius * 0.4, 0, Math.PI * 2);
+                    ctx.moveTo(this.x, this.y + this.radius);
+                    ctx.quadraticCurveTo(this.x - this.radius * 1.2, this.y - this.radius * 0.4, this.x, this.y - this.radius);
+                    ctx.quadraticCurveTo(this.x + this.radius * 1.2, this.y - this.radius * 0.4, this.x, this.y + this.radius);
+                    ctx.stroke();
                     ctx.fillStyle = activeColor;
-                    ctx.fill();
-                } else {
-                    ctx.translate(this.x, this.y);
-                    ctx.rotate(this.phase * 0.4); 
-                    ctx.strokeRect(-this.radius, -this.radius, this.radius * 2, this.radius * 2);
-                    
                     ctx.beginPath();
-                    ctx.moveTo(-this.radius * 0.4, 0); ctx.lineTo(this.radius * 0.4, 0);
-                    ctx.moveTo(0, -this.radius * 0.4); ctx.lineTo(0, this.radius * 0.4);
-                    ctx.stroke();
+                    ctx.arc(this.x - 5, this.y - 2, 2.2, 0, Math.PI * 2);
+                    ctx.arc(this.x + 5, this.y - 2, 2.2, 0, Math.PI * 2);
+                    ctx.fill();
                 }
+                ctx.restore();
+            }
+        }
+
+        class EliteHexagonEnemy {
+            constructor(spawnX, targetY) {
+                this.radius = 26;
+                this.x = spawnX;
+                this.y = -40;
+                this.targetY = targetY;
+                this.color = '#00ffcc';
+                this.maxHp = 8 + bossCount * 2;
+                this.hp = this.maxHp;
+                this.hitFlashTime = 0;
+                this.speedX = (Math.random() < 0.5 ? 1 : -1) * 1.6;
+                this.lastShot = Date.now() + 1000;
+                this.lastSpawnAlien = Date.now() + 1500;
+            }
+            update() {
+                const now = Date.now();
+                if (this.y < this.targetY) {
+                    this.y += 1.5;
+                } else {
+                    this.x += this.speedX;
+                    if (this.x < this.radius + 25 || this.x > canvas.width - this.radius - 25) {
+                        this.speedX *= -1;
+                    }
+                    // 주기적으로 외계인 유닛 생산
+                    if (now - this.lastSpawnAlien > 3400) {
+                        entities.enemies.push(new Enemy('alien', this.x, this.y + this.radius + 6));
+                        this.lastSpawnAlien = now;
+                    }
+                }
+                if (now - this.lastShot > 2400) {
+                    const bSpeed = Math.max(3.2, getStageBulletSpeed() * 0.75);
+                    for (let angle = -0.6; angle <= 0.61; angle += 0.3) {
+                        entities.enemyBullets.push(
+                            new EnemyBullet(this.x, this.y + this.radius, Math.sin(angle) * bSpeed, Math.cos(angle) * bSpeed, 8, '#00ffcc')
+                        );
+                    }
+                    this.lastShot = now;
+                }
+            }
+            draw() {
+                ctx.save();
+                const activeColor = Date.now() < this.hitFlashTime ? '#ffffff' : this.color;
+                ctx.strokeStyle = activeColor;
+                ctx.shadowBlur = 15;
+                ctx.shadowColor = activeColor;
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                for (let i = 0; i < 6; i++) {
+                    const angle = (Math.PI * 2 / 6) * i;
+                    const px = this.x + Math.cos(angle) * this.radius;
+                    const py = this.y + Math.sin(angle) * this.radius;
+                    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+                }
+                ctx.closePath();
+                ctx.stroke();
+
+                ctx.fillStyle = activeColor;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, 6, 0, Math.PI * 2);
+                ctx.fill();
                 ctx.restore();
             }
         }
 
         class Boss {
-            constructor(level, index = 0, total = 1) {
-                this.level = level; 
+            constructor(level = 1, index = 0, total = 1) {
+                this.level = level;
                 this.index = index;
                 this.total = total;
-                this.maxHp = 150 + (level * 100); 
-                
-                if (level === 5) {
-                    this.maxHp = 400; 
-                }
-
+                this.radius = 52 + level * 4;
+                const colors = ['#ff00ff', '#ff5500', '#bc13fe', '#ff0033', '#fefe33'];
+                const names = [
+                    'STAGE 1: NEON WARDEN',
+                    'STAGE 2: SOLAR DESTROYER',
+                    'STAGE 3: VOID OVERLORD',
+                    'STAGE 4: CRIMSON EMPEROR',
+                    total > 1 ? `FINAL GUARDIAN ${index + 1}` : 'FINAL GUARDIAN'
+                ];
+                this.color = colors[(level - 1) % colors.length];
+                this.name = names[Math.min(level - 1, names.length - 1)];
+                this.maxHp = 120 + (level - 1) * 90;
                 this.hp = this.maxHp;
-                this.radius = 70 + (level * 5);
-                this.hitFlashTime = 0; 
-                
+                this.hitFlashTime = 0;
+
                 if (total > 1) {
-                    this.radius = 60;
                     this.x = (canvas.width / (total + 1)) * (index + 1);
                 } else {
                     this.x = canvas.width / 2;
                 }
+                this.y = -80;
+                this.targetY = 145;
+                this.speedX = (index % 2 === 0 ? 1 : -1) * (1.8 + level * 0.15);
 
-                this.y = -this.radius * 2;
-                this.targetY = 150;
-                
-                this.color = level === 5 ? '#39ff14' : (level === 4 ? '#ff00ff' : (level === 3 ? '#ffae00' : (level === 2 ? '#bc13fe' : '#ff0033')));
-                this.speedX = (2.0 + (level * 0.6)) * (index === 0 ? 1 : -1);
-                this.lastShot = 0;
-                this.isSpawning = true;
-                this.name = level === 5 ? `TWIN GUARDIAN #${index + 1}` : `GUARDIAN UNIT MK-${level}`;
+                this.lastShot = Date.now() + 1200;
+                this.attackPattern = 0;
+                this.spiralAngle = 0;
 
-                if (level >= 3) {
-                    this.laserState = 'idle'; 
-                    this.laserTimer = 0;
-                    this.laserX = 0; 
-                    this.nextLaserTime = Date.now() + 5000 + (index * 2500); 
-                }
+                // 보스 레이저 상태 머신 (idle -> charging -> locked -> firing)
+                this.laserState = 'idle';
+                this.laserStateStart = Date.now();
+                this.lastLaserTime = Date.now() + 2500 + index * 1200;
+                this.laserTargetX = canvas.width / 2;
+                this.laserTargetY = canvas.height;
             }
+
+            getLaserLockDelayMs() {
+                // 1스테이지 1.0초에서 스테이지당 0.1초씩 감소, 최저 0.2초 유지
+                const delaySec = Math.max(0.2, 1.0 - (this.level - 1) * 0.1);
+                return delaySec * 1000;
+            }
+
+            getBossBulletCount() {
+                // 1스테이지: 3개, 2스테이지: 3~4개, 3스테이지: 4~5개, 4스테이지: 6~8개, 5스테이지 이상: 최대 8~10개
+                if (this.level === 1) return 3;
+                if (this.level === 2) return 3 + Math.floor(Math.random() * 2); // 3~4개
+                if (this.level === 3) return 4 + Math.floor(Math.random() * 2); // 4~5개
+                if (this.level === 4) return 6 + Math.floor(Math.random() * 3); // 6~8개
+                return 8 + Math.floor(Math.random() * 3); // 최대 8~10개
+            }
+
+            checkLaserHitPlayer(player, startX, startY, endX, endY) {
+                if (player.invincible) return false;
+                const dx = endX - startX;
+                const dy = endY - startY;
+                const lenSq = dx * dx + dy * dy;
+                if (lenSq === 0) return false;
+                let t = ((player.x - startX) * dx + (player.y - startY) * dy) / lenSq;
+                t = Math.max(0, Math.min(1, t));
+                const closestX = startX + t * dx;
+                const closestY = startY + t * dy;
+                const dist = Math.hypot(player.x - closestX, player.y - closestY);
+                return dist < player.radius + 16;
+            }
+
             update() {
-                if (this.isSpawning) {
-                    this.y += 2;
-                    if (this.y >= this.targetY) this.isSpawning = false;
-                } else {
-                    if (this.level >= 3) {
-                        const now = Date.now();
-                        
-                        if (this.laserState === 'idle') {
-                            this.x += this.speedX;
-                            if (this.x > canvas.width - this.radius || this.x < this.radius) this.speedX *= -1;
+                const now = Date.now();
 
-                            const shotCooldown = Math.max(900 - (this.level * 100), 500);
-                            if (now - this.lastShot > shotCooldown) {
-                                for (let i = -3; i <= 3; i++) {
-                                    entities.enemyBullets.push(new EnemyBullet(this.x, this.y + 40, i * 1.5, 6));
-                                }
-                                this.lastShot = now;
-                            }
+                if (this.y < this.targetY) {
+                    this.y += 1.8;
+                    return;
+                }
 
-                            if (now > this.nextLaserTime) {
-                                this.laserState = 'charging';
-                                this.laserTimer = now + 1500; 
-                                const target = (gameMode === 'coop' && Math.random() < 0.5) ? entities.player2 : entities.player1;
-                                this.laserX = target.x; 
-                                playSound('bossLaserCharge');
-                            }
-                        } else if (this.laserState === 'charging') {
-                            this.x += (this.laserX - this.x) * 0.05;
+                // 레이저 상태 전환 및 동작
+                if (this.laserState === 'idle') {
+                    this.x += this.speedX;
+                    const minX = this.total > 1 ? (this.index === 0 ? this.radius + 20 : canvas.width * 0.45) : this.radius + 30;
+                    const maxX = this.total > 1 ? (this.index === 0 ? canvas.width * 0.55 : canvas.width - this.radius - 20) : canvas.width - this.radius - 30;
+                    if (this.x < minX) { this.x = minX; this.speedX = Math.abs(this.speedX); }
+                    if (this.x > maxX) { this.x = maxX; this.speedX = -Math.abs(this.speedX); }
 
-                            if (now > this.laserTimer) {
-                                this.laserState = 'firing';
-                                this.laserTimer = now + 2500; 
-                                playSound('bossLaserFire');
-                            }
-                        } else if (this.laserState === 'firing') {
-                            const angles = [-Math.PI / 10, 0, Math.PI / 10];
-                            angles.forEach(angle => {
-                                let collided = checkLaserCollision(
-                                    entities.player1.x, entities.player1.y,
-                                    this.x, this.y + 40,
-                                    angle,
-                                    44 
-                                );
-                                if (collided) playerTakeDamage('p1');
+                    if (now - this.lastLaserTime > 6500) {
+                        this.laserState = 'charging';
+                        this.laserStateStart = now;
+                    }
+                } else if (this.laserState === 'charging') {
+                    // 조준 중 플레이어 위치 추적
+                    const targetP = (gameMode === 'coop' && this.index % 2 === 1) ? entities.player2 : entities.player1;
+                    this.laserTargetX = targetP.x;
+                    this.laserTargetY = targetP.y;
 
-                                if (gameMode === 'coop') {
-                                    collided = checkLaserCollision(
-                                        entities.player2.x, entities.player2.y,
-                                        this.x, this.y + 40,
-                                        angle,
-                                        44 
-                                    );
-                                    if (collided) playerTakeDamage('p2');
-                                }
-                            });
+                    if (now - this.laserStateStart > 1100) {
+                        this.laserState = 'locked';
+                        this.laserStateStart = now;
+                    }
+                } else if (this.laserState === 'locked') {
+                    // 조준 좌표 고정 후 스테이지별 딜레이 대기
+                    if (now - this.laserStateStart >= this.getLaserLockDelayMs()) {
+                        this.laserState = 'firing';
+                        this.laserStateStart = now;
+                        playSound('laser');
+                    }
+                } else if (this.laserState === 'firing') {
+                    const startX = this.x;
+                    const startY = this.y + 20;
+                    const angle = Math.atan2(this.laserTargetY - startY, this.laserTargetX - startX);
+                    const maxReach = Math.hypot(canvas.width, canvas.height) * 1.2;
+                    const progress = Math.min(1, (now - this.laserStateStart) / 180);
+                    const currentReach = maxReach * progress;
+                    const endX = startX + Math.cos(angle) * currentReach;
+                    const endY = startY + Math.sin(angle) * currentReach;
 
-                            if (now > this.laserTimer) {
-                                this.laserState = 'idle';
-                                this.nextLaserTime = now + 6000 + (Math.random() * 2000); 
-                            }
-                        }
-                    } else {
-                        this.x += this.speedX;
-                        if (this.x > canvas.width - this.radius || this.x < this.radius) this.speedX *= -1;
-                        const shotCooldown = Math.max(1100 - (this.level * 150), 600);
-                        if (Date.now() - this.lastShot > shotCooldown) {
-                            const bulletCount = 4 + this.level;
-                            for (let i = -Math.floor(bulletCount/2); i <= Math.floor(bulletCount/2); i++) {
-                                entities.enemyBullets.push(new EnemyBullet(this.x, this.y + 40, i * (1.2 + this.level * 0.3), 5 + this.level));
-                            }
-                            this.lastShot = Date.now();
-                        }
+                    if (this.checkLaserHitPlayer(entities.player1, startX, startY, endX, endY)) {
+                        playerTakeDamage('p1');
+                    }
+                    if (gameMode === 'coop' && this.checkLaserHitPlayer(entities.player2, startX, startY, endX, endY)) {
+                        playerTakeDamage('p2');
+                    }
+
+                    if (now - this.laserStateStart > 900) {
+                        this.laserState = 'idle';
+                        this.lastLaserTime = now;
                     }
                 }
+
+                // 보스 탄막 패턴 (4, 5스테이지 포함 총알 속도 4.2 유지)
+                if (this.laserState === 'idle' && now - this.lastShot > 1400) {
+                    const bSpeed = 4.2;
+                    const bulletCount = this.getBossBulletCount();
+                    if (this.level >= 4) {
+                        // 4, 5스테이지: 조준 부채꼴 사격과 교차 스파이럴 탄막 교대 발사 (최대 8~10발)
+                        if (this.attackPattern % 2 === 0) {
+                            const targetP = (gameMode === 'coop' && Math.random() < 0.5) ? entities.player2 : entities.player1;
+                            const baseAngle = Math.atan2(targetP.y - this.y, targetP.x - this.x);
+                            for (let i = 0; i < bulletCount; i++) {
+                                const offset = (i - (bulletCount - 1) / 2) * 0.16;
+                                entities.enemyBullets.push(
+                                    new EnemyBullet(this.x, this.y + 25, Math.cos(baseAngle + offset) * bSpeed, Math.sin(baseAngle + offset) * bSpeed, 7, this.color)
+                                );
+                            }
+                        } else {
+                            this.spiralAngle += 0.35;
+                            for (let k = 0; k < bulletCount; k++) {
+                                const ang = this.spiralAngle + (Math.PI * 2 / bulletCount) * k;
+                                entities.enemyBullets.push(
+                                    new EnemyBullet(this.x, this.y + 20, Math.cos(ang) * bSpeed, Math.sin(ang) * bSpeed, 6, '#ff1e56')
+                                );
+                            }
+                        }
+                        this.attackPattern++;
+                    } else {
+                        // 1~3스테이지 부채꼴 탄막 (1스테이지 3개, 2스테이지 3~4개, 3스테이지 4~5개)
+                        for (let i = 0; i < bulletCount; i++) {
+                            const angle = (i - (bulletCount - 1) / 2) * 0.22;
+                            entities.enemyBullets.push(
+                                new EnemyBullet(this.x, this.y + 25, Math.sin(angle) * bSpeed, Math.cos(angle) * bSpeed, 7, this.color)
+                            );
+                        }
+                    }
+                    this.lastShot = now;
+                }
             }
+
             draw(bossIndex = 0, totalBosses = 1) {
+                const startX = this.x;
+                const startY = this.y + 20;
+                const angle = Math.atan2(this.laserTargetY - startY, this.laserTargetX - startX);
+                const maxReach = Math.hypot(canvas.width, canvas.height) * 1.2;
+
+                // 레이저 차징 경고선 및 고속 발사 빔 렌더링 (시작점: 보스 위치 고정)
+                if (this.laserState === 'charging') {
+                    const aimEndX = startX + Math.cos(angle) * maxReach;
+                    const aimEndY = startY + Math.sin(angle) * maxReach;
+                    ctx.save();
+                    ctx.strokeStyle = 'rgba(255, 30, 86, 0.85)';
+                    ctx.setLineDash([10, 8]);
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.moveTo(startX, startY);
+                    ctx.lineTo(aimEndX, aimEndY);
+                    ctx.stroke();
+
+                    ctx.setLineDash([]);
+                    ctx.beginPath();
+                    ctx.arc(this.laserTargetX, this.laserTargetY, 16, 0, Math.PI * 2);
+                    ctx.stroke();
+
+                    const pulse = 10 + Math.sin(Date.now() * 0.03) * 6;
+                    ctx.fillStyle = '#ff1e56';
+                    ctx.shadowBlur = 20;
+                    ctx.shadowColor = '#ff1e56';
+                    ctx.beginPath();
+                    ctx.arc(startX, startY, pulse, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                } else if (this.laserState === 'locked') {
+                    const aimEndX = startX + Math.cos(angle) * maxReach;
+                    const aimEndY = startY + Math.sin(angle) * maxReach;
+                    ctx.save();
+                    ctx.strokeStyle = '#ffea00';
+                    ctx.lineWidth = 4;
+                    ctx.shadowBlur = 15;
+                    ctx.shadowColor = '#ffea00';
+                    ctx.beginPath();
+                    ctx.moveTo(startX, startY);
+                    ctx.lineTo(aimEndX, aimEndY);
+                    ctx.stroke();
+
+                    ctx.beginPath();
+                    ctx.arc(this.laserTargetX, this.laserTargetY, 18, 0, Math.PI * 2);
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#ffffff';
+                    ctx.beginPath();
+                    ctx.arc(startX, startY, 16, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                } else if (this.laserState === 'firing') {
+                    const progress = Math.min(1, (Date.now() - this.laserStateStart) / 180);
+                    const currentReach = maxReach * progress;
+                    const endX = startX + Math.cos(angle) * currentReach;
+                    const endY = startY + Math.sin(angle) * currentReach;
+
+                    ctx.save();
+                    ctx.lineCap = 'round';
+                    ctx.shadowBlur = 30;
+                    ctx.shadowColor = this.color;
+
+                    ctx.strokeStyle = this.color;
+                    ctx.lineWidth = 36;
+                    ctx.beginPath();
+                    ctx.moveTo(startX, startY);
+                    ctx.lineTo(endX, endY);
+                    ctx.stroke();
+
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.lineWidth = 14;
+                    ctx.beginPath();
+                    ctx.moveTo(startX, startY);
+                    ctx.lineTo(endX, endY);
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#ffffff';
+                    ctx.beginPath();
+                    ctx.arc(endX, endY, 22, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+
                 ctx.save();
-                ctx.shadowBlur = 25;
-                
-                const isFlashing = Date.now() < this.hitFlashTime;
-                const activeColor = isFlashing ? '#ffffff' : this.color;
-                
-                ctx.shadowColor = activeColor; 
-                ctx.strokeStyle = activeColor; 
-                ctx.lineWidth = 6 + this.level;
-                
+                const activeColor = Date.now() < this.hitFlashTime ? '#ffffff' : this.color;
+                ctx.shadowBlur = 25; ctx.shadowColor = activeColor;
+                ctx.strokeStyle = activeColor; ctx.lineWidth = 6 + this.level;
                 ctx.beginPath();
                 const sides = this.level === 5 ? 8 : 6;
                 for (let i = 0; i < sides; i++) {
-                    const angle = (Math.PI * 2 / sides) * i;
-                    const px = this.x + Math.cos(angle) * this.radius;
-                    const py = this.y + Math.sin(angle) * this.radius;
+                    const polyAngle = (Math.PI * 2 / sides) * i;
+                    const px = this.x + Math.cos(polyAngle) * this.radius;
+                    const py = this.y + Math.sin(polyAngle) * this.radius;
                     if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
                 }
                 ctx.closePath(); ctx.stroke();
-                ctx.fillStyle = isFlashing ? '#ffffff' : "white"; ctx.beginPath(); ctx.arc(this.x, this.y, this.radius * 0.3, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+                ctx.fillStyle = "white"; ctx.beginPath(); ctx.arc(this.x, this.y, this.radius * 0.3, 0, Math.PI * 2); ctx.fill();
+                ctx.restore();
 
-                if (this.level >= 3) {
-                    const angles = [-Math.PI / 10, 0, Math.PI / 10];
-                    const len = canvas.height * 1.5;
+                let barWidth = totalBosses > 1 ? 220 : 280;
+                let barHeight = 14;
+                let by = 70;
+                let bx = totalBosses > 1
+                    ? ((canvas.width - (barWidth * 2 + 30)) / 2) + bossIndex * (barWidth + 30)
+                    : (canvas.width - barWidth) / 2;
 
-                    if (this.laserState === 'charging') {
-                        ctx.save();
-                        ctx.strokeStyle = 'rgba(255, 0, 51, 0.8)';
-                        ctx.lineWidth = 2;
-                        ctx.setLineDash([10, 10]);
-                        angles.forEach(angle => {
-                            ctx.beginPath();
-                            ctx.moveTo(this.x, this.y + 40);
-                            const rx = this.x + Math.sin(angle) * len;
-                            const ry = this.y + 40 + Math.cos(angle) * len;
-                            ctx.lineTo(rx, ry);
-                            ctx.stroke();
-                        });
-                        ctx.restore();
-                    } else if (this.laserState === 'firing') {
-                        angles.forEach(angle => {
-                            ctx.save();
-                            ctx.translate(this.x, this.y + 40);
-                            ctx.rotate(angle); 
-                            
-                            const grad = ctx.createLinearGradient(-25, 0, 25, 0);
-                            grad.addColorStop(0, 'rgba(255, 85, 0, 0)');
-                            grad.addColorStop(0.3, '#ffae00');
-                            grad.addColorStop(0.5, 'white');
-                            grad.addColorStop(0.7, '#ffae00');
-                            grad.addColorStop(1, 'rgba(255, 85, 0, 0)');
-                            
-                            ctx.fillStyle = grad;
-                            ctx.shadowBlur = 30; ctx.shadowColor = '#ff5500';
-                            ctx.fillRect(-22, 0, 44, len);
-                            ctx.restore();
-                        });
-                    }
-                }
-
-                let barWidth = 300; 
-                let barHeight = 15;
-                let bx, by = 80;
-
-                if (totalBosses > 1) {
-                    barWidth = 240;
-                    barHeight = 12;
-                    const gap = 40;
-                    const totalWidth = (barWidth * 2) + gap;
-                    const startX = (canvas.width - totalWidth) / 2;
-                    bx = startX + bossIndex * (barWidth + gap);
-                } else {
-                    bx = (canvas.width - barWidth) / 2;
-                }
-
-                ctx.fillStyle = "rgba(0,0,0,0.5)"; ctx.fillRect(bx, by, barWidth, barHeight);
-                const hpPercent = Math.max(0, this.hp / this.maxHp);
-                ctx.fillStyle = this.color; ctx.fillRect(bx, by, barWidth * hpPercent, barHeight);
+                ctx.fillStyle = "rgba(0,0,0,0.6)"; ctx.fillRect(bx, by, barWidth, barHeight);
+                ctx.fillStyle = this.color; ctx.fillRect(bx, by, barWidth * Math.max(0, this.hp / this.maxHp), barHeight);
                 ctx.strokeStyle = "white"; ctx.lineWidth = 2; ctx.strokeRect(bx, by, barWidth, barHeight);
-                ctx.fillStyle = "white"; ctx.font = "bold 14px Arial"; ctx.textAlign = "center";
-                ctx.fillText(this.name, bx + barWidth / 2, by - 10);
+                ctx.fillStyle = "white"; ctx.font = "bold 13px Arial"; ctx.textAlign = "center";
+                ctx.fillText(this.name, bx + barWidth / 2, by - 8);
             }
         }
 
         class Item {
-            constructor(type = 'laser', x, y) {
-                this.type = type; 
-                this.radius = 15; 
-                this.x = x || Math.random() * (canvas.width - 40) + 20;
-                this.y = y || -20; 
-                this.color = type === 'laser' ? '#ff00ff' : (type === 'heal' ? '#39ff14' : '#ffea00'); 
+            constructor(type = 'power', x, y) {
+                this.type = type;
+                this.radius = 16;
+                this.x = x || Math.random() * (canvas.width - 60) + 30;
+                this.y = y || -20;
+                if (type === 'laser') this.color = '#ff00ff';
+                else if (type === 'heal') this.color = '#39ff14';
+                else if (type === 'speed') this.color = '#00f3ff';
+                else this.color = '#ffea00';
                 this.angle = 0;
             }
-            update() { this.y += 2.5; this.angle += 0.05; }
+            update() { this.y += 2.4; this.angle += 0.05; }
             draw() {
-                ctx.save(); ctx.translate(this.x, this.y); ctx.rotate(this.angle); ctx.strokeStyle = this.color; ctx.lineWidth = 3;
-                ctx.shadowBlur = 15; ctx.shadowColor = this.color; ctx.strokeRect(-12, -12, 24, 24);
-                ctx.fillStyle = "white"; ctx.font = "bold 18px Arial"; ctx.textAlign = "center";
-                let symbol = "L";
-                if (this.type === 'heal') symbol = "+";
-                else if (this.type === 'power') symbol = "P";
-                ctx.fillText(symbol, 0, 7); ctx.restore();
-            }
-        }
-
-        // 1P 조작: 마우스 이동
-        window.addEventListener('mousemove', e => { 
-            entities.player1.targetX = e.clientX; 
-            entities.player1.targetY = e.clientY; 
-        });
-        window.addEventListener('touchmove', e => { 
-            e.preventDefault(); 
-            entities.player1.targetX = e.touches[0].clientX; 
-            entities.player1.targetY = e.touches[0].clientY; 
-        }, {passive: false});
-
-        // 1P 조작 (WASD) & 2P 조작 (방향키), N/Space: 핵무기
-        window.addEventListener('keydown', e => {
-            if (e.code === 'Space' || e.key === 'n' || e.key === 'N') {
-                triggerNuke();
-            }
-            if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
-                e.preventDefault();
-                keysPressed[e.key] = true;
-            }
-
-            const k = e.key ? e.key.toLowerCase() : '';
-            if (e.code === 'KeyW' || k === 'w' || k === 'ㅈ') keysPressed.w = true;
-            if (e.code === 'KeyA' || k === 'a' || k === 'ㅁ') keysPressed.a = true;
-            if (e.code === 'KeyS' || k === 's' || k === 'ㄴ') keysPressed.s = true;
-            if (e.code === 'KeyD' || k === 'd' || k === 'ㅇ') keysPressed.d = true;
-        });
-
-        window.addEventListener('keyup', e => {
-            if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
-                e.preventDefault();
-                keysPressed[e.key] = false;
-            }
-
-            const k = e.key ? e.key.toLowerCase() : '';
-            if (e.code === 'KeyW' || k === 'w' || k === 'ㅈ') keysPressed.w = false;
-            if (e.code === 'KeyA' || k === 'a' || k === 'ㅁ') keysPressed.a = false;
-            if (e.code === 'KeyS' || k === 's' || k === 'ㄴ') keysPressed.s = false;
-            if (e.code === 'KeyD' || k === 'd' || k === 'ㅇ') keysPressed.d = false;
-        });
-
-        function triggerNuke() {
-            if (!gameActive) return;
-            if (entities.nukes <= 0) return;
-
-            entities.nukes--;
-            updateNukeUI();
-            
-            nukeFlashAlpha = 1.0;
-            playSound('nuke');
-
-            entities.enemyBullets = [];
-
-            entities.enemies.forEach((enemy) => {
-                for (let i = 0; i < 15; i++) {
-                    entities.particles.push(new Particle(enemy.x, enemy.y, enemy.color));
-                }
-                score += enemy.type === 'square' ? 150 : Math.floor(enemy.radius);
-            });
-            entities.enemies = [];
-            updateScore(score);
-
-            if (entities.bosses.length > 0) {
-                entities.bosses.forEach((b) => {
-                    const damage = b.maxHp * 0.20; 
-                    b.hp -= damage;
-                    b.hitFlashTime = Date.now() + 150; 
-                    for (let i = 0; i < 30; i++) {
-                        entities.particles.push(new Particle(b.x, b.y, b.color));
-                    }
-                });
-            }
-        }
-
-        nukeBtn.addEventListener('click', triggerNuke);
-
-        function checkLaserCollision(px, py, bx, by, angle, laserWidth) {
-            const dirX = Math.sin(angle);
-            const dirY = Math.cos(angle);
-            const rx = px - bx;
-            const ry = py - by;
-            const proj = rx * dirX + ry * dirY;
-            if (proj > 0) { 
-                const cx = bx + proj * dirX;
-                const cy = by + proj * dirY;
-                const dist = Math.hypot(px - cx, py - cy);
-                return dist < (15 + laserWidth / 2);
-            }
-            return false;
-        }
-
-        function spawnExplosion(x, y, color, count = 12) {
-            for (let i = 0; i < count; i++) entities.particles.push(new Particle(x, y, color));
-            playSound('explosion');
-        }
-
-        function playerTakeDamage(playerType = 'p1') {
-            const p = playerType === 'p1' ? entities.player1 : entities.player2;
-            if (p.invincible) return;
-
-            entities.hp--; 
-            updateHPUI();
-            
-            if (entities.hp <= 0) {
-                gameOver();
-            } else {
-                p.invincible = true; 
-                p.invincibleTime = Date.now() + 1500;
-                spawnExplosion(p.x, p.y, p.color, 20);
-            }
-        }
-
-        function fireWeapon(p, color) {
-            const pl = p.powerLevel;
-            if (pl === 1) {
-                entities.bullets.push(new Bullet(p.x, p.y - 20, 0, -14, color));
-            } else if (pl === 2) {
-                entities.bullets.push(new Bullet(p.x - 8, p.y - 20, 0, -14, color));
-                entities.bullets.push(new Bullet(p.x + 8, p.y - 20, 0, -14, color));
-            } else if (pl === 3) {
-                entities.bullets.push(new Bullet(p.x, p.y - 20, 0, -14, color));
-                entities.bullets.push(new Bullet(p.x, p.y - 20, -2.5, -13.5, color)); 
-                entities.bullets.push(new Bullet(p.x, p.y - 20, 2.5, -13.5, color));  
-            } else if (pl === 4) {
-                entities.bullets.push(new Bullet(p.x - 6, p.y - 20, -0.5, -14, color));
-                entities.bullets.push(new Bullet(p.x + 6, p.y - 20, 0.5, -14, color));
-                entities.bullets.push(new Bullet(p.x - 12, p.y - 20, -4, -13, color)); 
-                entities.bullets.push(new Bullet(p.x + 12, p.y - 20, 4, -13, color));  
-            } else if (pl === 5) {
-                entities.bullets.push(new Bullet(p.x, p.y - 20, 0, -14, color));
-                entities.bullets.push(new Bullet(p.x, p.y - 20, -2.5, -13.5, color));
-                entities.bullets.push(new Bullet(p.x, p.y - 20, 2.5, -13.5, color));
-                entities.bullets.push(new Bullet(p.x, p.y - 20, -5, -12.5, color)); 
-                entities.bullets.push(new Bullet(p.x, p.y - 20, 5, -12.5, color));  
-            }
-        }
-
-        function drawPlayer1() {
-            const p1 = entities.player1;
-            ctx.save();
-            ctx.translate(p1.x, p1.y);
-            ctx.strokeStyle = p1.color;
-            ctx.lineWidth = 3;
-            ctx.shadowBlur = 20;
-            ctx.shadowColor = p1.color;
-
-            if (selectedSkinP1 === 'robot') {
-                ctx.beginPath(); ctx.arc(0, -14, 8, 0, Math.PI * 2); ctx.stroke();
-                ctx.fillStyle = p1.color; ctx.beginPath(); ctx.arc(-3, -14, 1.5, 0, Math.PI * 2); ctx.arc(3, -14, 1.5, 0, Math.PI * 2); ctx.fill();
-                ctx.beginPath(); ctx.moveTo(0, -6); ctx.lineTo(0, -3); ctx.stroke();
-                ctx.beginPath(); ctx.rect(-10, -3, 20, 18); ctx.stroke();
-                ctx.beginPath(); ctx.moveTo(-5, 15); ctx.lineTo(-5, 25); ctx.moveTo(5, 15); ctx.lineTo(5, 25); ctx.stroke();
-                ctx.beginPath(); ctx.moveTo(-10, 2); ctx.lineTo(-17, 7); ctx.moveTo(10, 2); ctx.lineTo(17, 7); ctx.stroke();
-                ctx.beginPath(); ctx.arc(-19, 7, 3, Math.PI * 1.5, Math.PI * 0.5, true); ctx.arc(19, 7, 3, Math.PI * 1.5, Math.PI * 0.5, false); ctx.stroke();
-            } else if (selectedSkinP1 === 'dragon') {
-                ctx.beginPath();
-                ctx.moveTo(0, -24); 
-                ctx.lineTo(-18, 12); 
-                ctx.lineTo(-6, 6);
-                ctx.lineTo(-2, 14); 
-                ctx.lineTo(2, 14);
-                ctx.lineTo(6, 6);
-                ctx.lineTo(18, 12); 
-                ctx.closePath();
-                ctx.stroke();
-
-                if (Math.random() < 0.6) {
-                    ctx.strokeStyle = 'var(--neon-orange)';
-                    ctx.shadowColor = 'var(--neon-orange)';
-                    ctx.beginPath();
-                    ctx.moveTo(-4, 14); ctx.lineTo(0, 26 + Math.random() * 8); ctx.lineTo(4, 14);
-                    ctx.stroke();
-                }
-            } else if (selectedSkinP1 === 'ghost') {
-                ctx.beginPath();
-                ctx.arc(0, 0, 12, 0, Math.PI * 2);
-                ctx.stroke();
-                ctx.beginPath();
-                ctx.arc(0, 0, 4, 0, Math.PI * 2);
-                ctx.fillStyle = "white";
-                ctx.fill();
-
-                ctx.strokeStyle = 'var(--neon-purple)';
-                ctx.shadowColor = 'var(--neon-purple)';
-                ctx.beginPath();
-                ctx.ellipse(0, 0, 22, 6, Math.PI / 4, 0, Math.PI * 2);
-                ctx.stroke();
-            }
-            ctx.restore();
-        }
-
-        function drawPlayer2() {
-            const p2 = entities.player2;
-            ctx.save();
-            ctx.translate(p2.x, p2.y);
-            ctx.strokeStyle = p2.color;
-            ctx.lineWidth = 3;
-            ctx.shadowBlur = 20;
-            ctx.shadowColor = p2.color;
-
-            if (selectedSkinP2 === 'striped_robot') {
-                ctx.strokeRect(-10, -18, 20, 10);
-                ctx.strokeStyle = '#00f3ff'; ctx.lineWidth = 2;
-                ctx.beginPath(); ctx.arc(-4, -13, 2, Math.PI, 0, false); ctx.arc(4, -13, 2, Math.PI, 0, false); ctx.stroke();
-
-                ctx.strokeStyle = p2.color; ctx.lineWidth = 3;
-                ctx.beginPath(); ctx.moveTo(0, -8); ctx.lineTo(0, -5); ctx.stroke();
-                ctx.strokeRect(-12, -5, 24, 16);
-
-                ctx.beginPath(); ctx.moveTo(-6, 11); ctx.lineTo(-6, 21); ctx.stroke();
-                for (let sy = 13; sy <= 19; sy += 3) {
-                    ctx.beginPath(); ctx.moveTo(-9, sy); ctx.lineTo(-3, sy); ctx.stroke();
-                }
-                ctx.beginPath(); ctx.arc(-6, 23, 3, 0, Math.PI * 2); ctx.stroke();
-
-                ctx.beginPath(); ctx.moveTo(6, 11); ctx.lineTo(6, 21); ctx.stroke();
-                for (let sy = 13; sy <= 19; sy += 3) {
-                    ctx.beginPath(); ctx.moveTo(3, sy); ctx.lineTo(9, sy); ctx.stroke();
-                }
-                ctx.beginPath(); ctx.arc(6, 23, 3, 0, Math.PI * 2); ctx.stroke();
-
-                ctx.beginPath(); ctx.moveTo(-12, 0); ctx.quadraticCurveTo(-18, 5, -16, 12); ctx.stroke();
-                ctx.beginPath(); ctx.moveTo(12, 0); ctx.quadraticCurveTo(18, 5, 16, 12); ctx.stroke();
-                ctx.beginPath(); ctx.arc(-16, 14, 2.5, Math.PI * 1.5, Math.PI * 0.5, true); ctx.arc(16, 14, 2.5, Math.PI * 1.5, Math.PI * 0.5, false); ctx.stroke();
-            } else if (selectedSkinP2 === 'phoenix') {
-                ctx.beginPath();
-                ctx.moveTo(0, -22); 
-                ctx.quadraticCurveTo(-14, -6, -24, 8); 
-                ctx.lineTo(-12, 4); 
-                ctx.lineTo(0, 16); 
-                ctx.lineTo(12, 4);
-                ctx.lineTo(24, 8);
-                ctx.quadraticCurveTo(14, -6, 0, -22);
-                ctx.closePath();
-                ctx.stroke();
-            } else if (selectedSkinP2 === 'defender') {
-                ctx.strokeRect(-14, -14, 28, 28);
-                ctx.fillStyle = "rgba(255, 0, 255, 0.1)";
-                ctx.fillRect(-14, -14, 28, 28);
-
-                ctx.strokeStyle = 'var(--neon-green)';
-                ctx.shadowColor = 'var(--neon-green)';
-                ctx.strokeRect(-22, -10, 6, 20);
-                ctx.strokeRect(16, -10, 6, 20);
-            }
-            ctx.restore();
-        }
-
-        function gameLoop() {
-            if (!gameActive) return;
-            animationId = requestAnimationFrame(gameLoop);
-            ctx.fillStyle = 'rgba(5, 5, 8, 0.3)'; ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-            const now = Date.now();
-            
-            const p1 = entities.player1;
-            const p2 = entities.player2;
-
-            if (p1.invincible && now > p1.invincibleTime) p1.invincible = false;
-            if (p2.invincible && now > p2.invincibleTime) p2.invincible = false;
-
-            if (p1.laserActive) {
-                const remaining = (p1.laserEndTime - now) / 1000;
-                if (remaining <= 0) { p1.laserActive = false; if(!p2.laserActive) laserTimerUI.classList.add('hidden'); }
-                else { timeLeftElement.innerText = remaining.toFixed(1); if (now % 100 < 20) playSound('laser'); }
-            }
-            if (gameMode === 'coop' && p2.laserActive) {
-                const remaining = (p2.laserEndTime - now) / 1000;
-                if (remaining <= 0) { p2.laserActive = false; if(!p1.laserActive) laserTimerUI.classList.add('hidden'); }
-                else { timeLeftElement.innerText = remaining.toFixed(1); if (now % 100 < 20) playSound('laser'); }
-            }
-
-            entities.stars.forEach(star => {
-                ctx.fillStyle = 'rgba(255, 255, 255, 0.8)'; ctx.beginPath(); ctx.arc(star.x, star.y, star.size, 0, Math.PI * 2); ctx.fill();
-                star.y += star.speed; if (star.y > canvas.height) star.y = 0;
-            });
-
-            // 1P 위치 보정 (마우스 + WASD 조작)
-            const p1KeySpeed = 7;
-            let wasd1PActive = false;
-            if (keysPressed.w) { p1.y -= p1KeySpeed; wasd1PActive = true; }
-            if (keysPressed.s) { p1.y += p1KeySpeed; wasd1PActive = true; }
-            if (keysPressed.a) { p1.x -= p1KeySpeed; wasd1PActive = true; }
-            if (keysPressed.d) { p1.x += p1KeySpeed; wasd1PActive = true; }
-
-            if (wasd1PActive) {
-                p1.targetX = p1.x;
-                p1.targetY = p1.y;
-            } else {
-                p1.x += (p1.targetX - p1.x) * p1.speed; 
-                p1.y += (p1.targetY - p1.y) * p1.speed;
-            }
-
-            p1.x = Math.max(p1.radius, Math.min(canvas.width - p1.radius, p1.x)); 
-            p1.y = Math.max(p1.radius, Math.min(canvas.height - p1.radius, p1.y));
-
-            // 2P 위치 보정 (방향키)
-            if (gameMode === 'coop') {
-                if (keysPressed.ArrowUp) p2.y -= p2.speed;
-                if (keysPressed.ArrowDown) p2.y += p2.speed;
-                if (keysPressed.ArrowLeft) p2.x -= p2.speed;
-                if (keysPressed.ArrowRight) p2.x += p2.speed;
-                
-                p2.x = Math.max(p2.radius, Math.min(canvas.width - p2.radius, p2.x));
-                p2.y = Math.max(p2.radius, Math.min(canvas.height - p2.radius, p2.y));
-            }
-
-            let synergyActive = false;
-            let midX = 0;
-            let midY = 0;
-            if (gameMode === 'coop') {
-                const distanceBetweenPlayers = Math.hypot(p1.x - p2.x, p1.y - p2.y);
-                if (distanceBetweenPlayers <= 50) {
-                    synergyActive = true;
-                    midX = (p1.x + p2.x) / 2;
-                    midY = (p1.y + p2.y) / 2;
-                }
-            }
-
-            drawPlayer1();
-            if (gameMode === 'coop') {
-                drawPlayer2();
-            }
-
-            if (synergyActive) {
-                ctx.save();
-                ctx.strokeStyle = 'var(--neon-yellow)';
-                ctx.lineWidth = 4;
-                ctx.shadowBlur = 15;
-                ctx.shadowColor = 'var(--neon-yellow)';
-                ctx.beginPath();
-                ctx.moveTo(p1.x, p1.y);
-                
-                const segments = 4;
-                for (let i = 1; i < segments; i++) {
-                    const ratio = i / segments;
-                    const lx = p1.x + (p2.x - p1.x) * ratio + (Math.random() - 0.5) * 15;
-                    const ly = p1.y + (p2.y - p1.y) * ratio + (Math.random() - 0.5) * 15;
-                    ctx.lineTo(lx, ly);
-                }
-                ctx.lineTo(p2.x, p2.y);
-                ctx.stroke();
+                ctx.save(); ctx.translate(this.x, this.y); ctx.rotate(this.angle);
+                ctx.strokeStyle = this.color; ctx.lineWidth = 3;
+                ctx.shadowBlur = 15; ctx.shadowColor = this.color;
+                ctx.strokeRect(-13, -13, 26, 26);
+                ctx.rotate(-this.angle);
+                ctx.fillStyle = "white"; ctx.font = "bold 16px Arial"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+                let symbol = "P";
+                if (this.type === 'laser') symbol = "L";
+                else if (this.type === 'heal') symbol = "+";
+                else if (this.type === 'speed') symbol = "S";
+                ctx.fillText(symbol, 0, 1);
                 ctx.restore();
-
-                ctx.save();
-                const laserWidth = 70; 
-                const grad = ctx.createLinearGradient(midX - laserWidth / 2, 0, midX + laserWidth / 2, 0);
-                grad.addColorStop(0, 'rgba(254, 254, 51, 0)');
-                grad.addColorStop(0.2, '#ffae00');
-                grad.addColorStop(0.5, 'white');
-                grad.addColorStop(0.8, '#ffae00');
-                grad.addColorStop(1, 'rgba(254, 254, 51, 0)');
-
-                ctx.fillStyle = grad;
-                ctx.shadowBlur = 40;
-                ctx.shadowColor = 'var(--neon-yellow)';
-                ctx.fillRect(midX - laserWidth / 2, 0, laserWidth, midY);
-                ctx.restore();
-
-                if (now % 60 < 20) {
-                    playSound('synergyLaser');
-                    for (let i = 0; i < 3; i++) {
-                        entities.particles.push(new Particle(midX + (Math.random() - 0.5) * 40, Math.random() * midY, 'var(--neon-yellow)'));
-                    }
-                }
-            } else {
-                if (p1.laserActive) {
-                    const grad = ctx.createLinearGradient(p1.x - 20, 0, p1.x + 20, 0);
-                    grad.addColorStop(0, 'rgba(255, 0, 255, 0)'); grad.addColorStop(0.5, 'white'); grad.addColorStop(1, 'rgba(255, 0, 255, 0)');
-                    ctx.fillStyle = grad; ctx.shadowBlur = 30; ctx.shadowColor = '#ff00ff';
-                    ctx.fillRect(p1.x - 15, 0, 30, p1.y); ctx.shadowBlur = 0;
-                } else { 
-                    if (now % 120 < 20) fireWeapon(p1, '#00f3ff'); 
-                }
-
-                if (gameMode === 'coop') {
-                    if (p2.laserActive) {
-                        const grad = ctx.createLinearGradient(p2.x - 20, 0, p2.x + 20, 0);
-                        grad.addColorStop(0, 'rgba(255, 0, 255, 0)'); grad.addColorStop(0.5, 'white'); grad.addColorStop(1, 'rgba(255, 0, 255, 0)');
-                        ctx.fillStyle = grad; ctx.shadowBlur = 30; ctx.shadowColor = '#ff00ff';
-                        ctx.fillRect(p2.x - 15, 0, 30, p2.y); ctx.shadowBlur = 0;
-                    } else {
-                        if (now % 120 < 20) fireWeapon(p2, '#ff00ff'); 
-                    }
-                }
-            }
-
-            entities.bullets.forEach((b, i) => { 
-                b.update(); b.draw(); 
-                if (b.y < -20 || b.x < -20 || b.x > canvas.width + 20) entities.bullets.splice(i, 1); 
-            });
-
-            entities.enemyBullets.forEach((eb, i) => { 
-                eb.update(); eb.draw(); 
-                
-                if (Math.hypot(p1.x - eb.x, p1.y - eb.y) < p1.radius + eb.radius) { 
-                    playerTakeDamage('p1'); 
-                    entities.enemyBullets.splice(i, 1); 
-                    return;
-                }
-                if (gameMode === 'coop' && Math.hypot(p2.x - eb.x, p2.y - eb.y) < p2.radius + eb.radius) { 
-                    playerTakeDamage('p2'); 
-                    entities.enemyBullets.splice(i, 1); 
-                }
-
-                if (eb.y > canvas.height + 20) entities.enemyBullets.splice(i, 1); 
-            });
-
-            for (let ci = entities.coins.length - 1; ci >= 0; ci--) {
-                const coin = entities.coins[ci];
-                coin.update();
-                coin.draw();
-
-                const d1 = Math.hypot(p1.x - coin.x, p1.y - coin.y);
-                const d2 = gameMode === 'coop' ? Math.hypot(p2.x - coin.x, p2.y - coin.y) : Infinity;
-
-                if (d1 < p1.radius + coin.radius || d2 < p2.radius + coin.radius) {
-                    playSound('item');
-                    savedCoins++;
-                    safeStorage.setItem('neon_space_coins', savedCoins);
-                    gameCoinText.innerText = savedCoins;
-                    entities.coins.splice(ci, 1);
-                    continue;
-                }
-
-                if (coin.y > canvas.height + 20) {
-                    entities.coins.splice(ci, 1);
-                }
-            }
-
-            if (score >= nextBossScore && entities.bosses.length === 0 && bossCount < TOTAL_BOSSES) {
-                const currentStageLevel = bossCount + 1;
-                if (currentStageLevel === 5) {
-                    entities.bosses.push(new Boss(5, 0, 2));
-                    entities.bosses.push(new Boss(5, 1, 2));
-                } else {
-                    entities.bosses.push(new Boss(currentStageLevel, 0, 1));
-                }
-            }
-
-            for (let bi = entities.bosses.length - 1; bi >= 0; bi--) {
-                const b = entities.bosses[bi];
-                b.update();
-                b.draw(bi, entities.bosses.length);
-
-                if (Math.hypot(p1.x - b.x, p1.y - b.y) < p1.radius + b.radius) playerTakeDamage('p1');
-                if (gameMode === 'coop' && Math.hypot(p2.x - b.x, p2.y - b.y) < p2.radius + b.radius) playerTakeDamage('p2');
-
-                entities.bullets.forEach((bullet, bIndex) => {
-                    if (Math.hypot(bullet.x - b.x, bullet.y - b.y) < bullet.radius + b.radius) {
-                        spawnExplosion(bullet.x, bullet.y, b.color, 3);
-                        entities.bullets.splice(bIndex, 1);
-                        b.hp -= 2;
-                        b.hitFlashTime = Date.now() + 60; 
-                    }
-                });
-
-                if (p1.laserActive && Math.abs(p1.x - b.x) < b.radius + 15 && b.y < p1.y) {
-                    if (now % 100 < 20) spawnExplosion(p1.x, b.y + b.radius, b.color, 2);
-                    b.hp -= 1.5; b.hitFlashTime = Date.now() + 50; 
-                }
-                if (gameMode === 'coop' && p2.laserActive && Math.abs(p2.x - b.x) < b.radius + 15 && b.y < p2.y) {
-                    if (now % 100 < 20) spawnExplosion(p2.x, b.y + b.radius, b.color, 2);
-                    b.hp -= 1.5; b.hitFlashTime = Date.now() + 50; 
-                }
-
-                if (synergyActive && Math.abs(midX - b.x) < b.radius + 35 && b.y < midY) {
-                    if (now % 80 < 20) spawnExplosion(midX, b.y + b.radius, 'var(--neon-yellow)', 3);
-                    b.hp -= 4.0; 
-                    b.hitFlashTime = Date.now() + 60;
-                }
-
-                if (b.hp <= 0) {
-                    spawnExplosion(b.x, b.y, b.color, 50);
-                    score += 1000;
-                    updateScore(score);
-
-                    for (let c = 0; c < 15; c++) {
-                        entities.coins.push(new Coin(b.x + (Math.random() - 0.5) * 60, b.y + (Math.random() - 0.5) * 30));
-                    }
-
-                    entities.bosses.splice(bi, 1);
-
-                    if (entities.bosses.length === 0) {
-                        bossCount++;
-                        if (bossCount >= TOTAL_BOSSES) gameClear(); 
-                        else nextBossScore = score + 1000; 
-                    }
-                }
-            }
-
-            const spawnRate = entities.bosses.length > 0 ? 0.005 : (0.025 + (score / 40000));
-            if (Math.random() < Math.min(spawnRate, 0.1)) entities.enemies.push(new Enemy());
-
-            entities.enemies.forEach((enemy, ei) => {
-                enemy.update(); enemy.draw();
-                
-                if (Math.hypot(p1.x - enemy.x, p1.y - enemy.y) < p1.radius + enemy.radius) { 
-                    playerTakeDamage('p1'); 
-                    entities.enemies.splice(ei, 1); 
-                    spawnExplosion(enemy.x, enemy.y, enemy.color); 
-                    return;
-                }
-                if (gameMode === 'coop' && Math.hypot(p2.x - enemy.x, p2.y - enemy.y) < p2.radius + enemy.radius) { 
-                    playerTakeDamage('p2'); 
-                    entities.enemies.splice(ei, 1); 
-                    spawnExplosion(enemy.x, enemy.y, enemy.color); 
-                    return;
-                }
-                
-                let enemyDied = false;
-                
-                if (p1.laserActive && Math.abs(p1.x - enemy.x) < enemy.radius + 15 && enemy.y < p1.y) { 
-                    enemy.hp -= 0.15; enemy.hitFlashTime = Date.now() + 50; 
-                    if (enemy.hp <= 0) { enemyDied = true; score += enemy.type === 'square' ? 150 : 50; }
-                }
-                if (gameMode === 'coop' && p2.laserActive && Math.abs(p2.x - enemy.x) < enemy.radius + 15 && enemy.y < p2.y) { 
-                    enemy.hp -= 0.15; enemy.hitFlashTime = Date.now() + 50; 
-                    if (enemy.hp <= 0) { enemyDied = true; score += enemy.type === 'square' ? 150 : 50; }
-                }
-
-                if (synergyActive && Math.abs(midX - enemy.x) < enemy.radius + 35 && enemy.y < midY) {
-                    enemy.hp -= 1.2; 
-                    enemy.hitFlashTime = Date.now() + 50;
-                    if (enemy.hp <= 0) {
-                        enemyDied = true;
-                        score += enemy.type === 'square' ? 150 : 50;
-                    }
-                }
-                
-                entities.bullets.forEach((bullet, bi) => { 
-                    if (Math.hypot(bullet.x - enemy.x, bullet.y - enemy.y) < bullet.radius + enemy.radius) { 
-                        enemy.hp -= 1; 
-                        enemy.hitFlashTime = Date.now() + 80; 
-                        entities.bullets.splice(bi, 1); 
-                        
-                        if (enemy.hp <= 0) {
-                            enemyDied = true;
-                            score += enemy.type === 'square' ? 150 : Math.floor(enemy.radius);
-                        }
-                    } 
-                });
-                
-                if (enemyDied) {
-                    spawnExplosion(enemy.x, enemy.y, enemy.color);
-                    
-                    const spawnCoins = enemy.type === 'square' ? 2 : 1;
-                    for (let c = 0; c < spawnCoins; c++) {
-                        entities.coins.push(new Coin(enemy.x, enemy.y));
-                    }
-
-                    if (entities.hp <= 3 && Math.random() < 0.05) {
-                        entities.items.push(new Item('heal', enemy.x, enemy.y));
-                    }
-                    else if (Math.random() < 0.05) {
-                        entities.items.push(new Item('power', enemy.x, enemy.y));
-                    }
-                    
-                    entities.enemies.splice(ei, 1); 
-                    updateScore(score);
-                } else if (enemy.y > canvas.height + 50) {
-                    entities.enemies.splice(ei, 1);
-                }
-            });
-
-            if (Math.random() < 0.002) entities.items.push(new Item('laser'));
-            if (Math.random() < 0.002) entities.items.push(new Item('power'));
-
-            entities.items.forEach((item, i) => {
-                item.update(); item.draw();
-
-                const d1 = Math.hypot(p1.x - item.x, p1.y - item.y);
-                const d2 = gameMode === 'coop' ? Math.hypot(p2.x - item.x, p2.y - item.y) : Infinity;
-
-                if (d1 < p1.radius + item.radius || d2 < p2.radius + item.radius) {
-                    playSound('item');
-                    
-                    const targetPlayer = d1 < d2 ? p1 : p2;
-
-                    if (item.type === 'laser') { 
-                        targetPlayer.laserActive = true; 
-                        targetPlayer.laserEndTime = Date.now() + 5000; 
-                        laserTimerUI.classList.remove('hidden'); 
-                    }
-                    else if (item.type === 'heal') { 
-                        entities.hp = Math.min(entities.maxHp, entities.hp + 1); 
-                        updateHPUI(); 
-                    }
-                    else if (item.type === 'power') {
-                        targetPlayer.powerLevel = Math.min(5, targetPlayer.powerLevel + 1);
-                        if (d1 < d2) {
-                            weaponLvP1Text.innerText = targetPlayer.powerLevel;
-                        } else {
-                            weaponLvP2Text.innerText = targetPlayer.powerLevel;
-                        }
-                    }
-                    entities.items.splice(i, 1);
-                }
-                if (item.y > canvas.height + 20) entities.items.splice(i, 1);
-            });
-
-            entities.particles.forEach((part, i) => { part.update(); part.draw(); if (part.alpha <= 0) entities.particles.splice(i, 1); });
-
-            if (nukeFlashAlpha > 0) {
-                ctx.save();
-                ctx.fillStyle = `rgba(255, 235, 205, ${nukeFlashAlpha})`;
-                ctx.fillRect(0, 0, canvas.width, canvas.height);
-                ctx.restore();
-                nukeFlashAlpha -= 0.04;
             }
         }
 
-        let db = null;
-        let auth = null;
-        let user = null;
-        let firebaseActive = false;
-
-        function initFirebaseAndLoad() {
-            if (typeof __firebase_config !== 'undefined' && __firebase_config) {
-                try {
-                    const firebaseConfig = JSON.parse(__firebase_config);
-                    const scripts = [
-                        "https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js",
-                        "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js",
-                        "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"
-                    ];
-
-                    let loadedCount = 0;
-                    scripts.forEach(src => {
-                        const script = document.createElement('script');
-                        script.src = src;
-                        script.onload = () => {
-                            loadedCount++;
-                            if (loadedCount === scripts.length) {
-                                initializeFirebaseCompat(firebaseConfig);
-                            }
-                        };
-                        script.onerror = () => {
-                            console.warn("Failed to load Firebase compat script:", src);
-                            loadOfflineScore();
-                        };
-                        document.head.appendChild(script);
-                    });
-                } catch (e) {
-                    console.warn("Firebase config parse error. Running offline.", e);
-                    loadOfflineScore();
-                }
-            } else {
-                loadOfflineScore();
-            }
-        }
-
-        function initializeFirebaseCompat(config) {
-            try {
-                if (typeof firebase !== 'undefined') {
-                    const app = firebase.initializeApp(config);
-                    auth = firebase.auth(app);
-                    db = firebase.firestore(app);
-                    firebaseActive = true;
-
-                    auth.onAuthStateChanged(async (u) => {
-                        user = u;
-                        if (user) {
-                            try {
-                                const docRef = db.collection('artifacts').doc(appId).collection('users').doc(user.uid).collection('gameData').doc('stats');
-                                const docSnap = await docRef.get();
-                                if (docSnap.exists) {
-                                    highScore = docSnap.data().highScore || 0;
-                                    highScoreElement.innerText = highScore;
-                                    safeStorage.setItem('neon_space_highscore', highScore);
-                                }
-                            } catch (e) {
-                                console.error("Error loading score from Firestore:", e);
-                            }
-                        }
-                    });
-
-                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                        auth.signInWithCustomToken(__initial_auth_token).catch(err => {
-                            console.warn("Sign in with token failed:", err);
-                            auth.signInAnonymously();
-                        });
-                    } else {
-                        auth.signInAnonymously();
-                    }
-                } else {
-                    loadOfflineScore();
-                }
-            } catch (e) {
-                console.warn("Error in firebase compat initialization:", e);
-                loadOfflineScore();
-            }
-        }
-
-        function loadOfflineScore() {
-            highScore = parseInt(safeStorage.getItem('neon_space_highscore') || '0', 10);
-            highScoreElement.innerText = highScore;
-        }
-
-        async function saveHighScore(newHighScore) {
-            safeStorage.setItem('neon_space_highscore', newHighScore);
-            if (firebaseActive && db && user) {
-                try {
-                    const docRef = db.collection('artifacts').doc(appId).collection('users').doc(user.uid).collection('gameData').doc('stats');
-                    await docRef.set({ highScore: newHighScore }, { merge: true });
-                } catch (e) {
-                    console.error("Error saving high score to Firestore:", e);
-                }
-            }
-        }
-
+        // HP 바 및 상점 UI 관리
         function recreateHpBars() {
             const container = document.getElementById('hp-container');
             container.innerHTML = '';
@@ -2061,13 +2056,285 @@
             }
         }
 
-        function updateNukeUI() {
-            let nukeSymbols = "";
-            for (let i = 0; i < entities.nukes; i++) {
-                nukeSymbols += "☢ ";
+        function updateShopUI() {
+            shopCoinBalance.innerText = savedCoins;
+            if (lobbyCoinBalance) lobbyCoinBalance.innerText = savedCoins;
+            gameCoinText.innerText = savedCoins;
+
+            const weaponCost = permanentUpgrades.weaponLevel * 60;
+            upgradeWeaponBtn.innerText = permanentUpgrades.weaponLevel >= 5 ? "MAX 단계" : `강화 (${weaponCost} 🪙)`;
+            upgradeWeaponBtn.disabled = permanentUpgrades.weaponLevel >= 5 || savedCoins < weaponCost;
+
+            const hpCost = permanentUpgrades.maxHp * 70;
+            upgradeHpBtn.innerText = permanentUpgrades.maxHp >= 8 ? "MAX 단계" : `확장 (${hpCost} 🪙)`;
+            upgradeHpBtn.disabled = permanentUpgrades.maxHp >= 8 || savedCoins < hpCost;
+
+            const nukeCost = permanentUpgrades.nukes * 120;
+            upgradeNukeBtn.innerText = permanentUpgrades.nukes >= 5 ? "MAX 단계" : `증설 (${nukeCost} 🪙)`;
+            upgradeNukeBtn.disabled = permanentUpgrades.nukes >= 5 || savedCoins < nukeCost;
+
+            renderSkinsShop();
+        }
+
+        function renderSkinsShop() {
+            p1SkinContainer.innerHTML = '';
+            skinsData.p1.forEach(skin => {
+                const isOwned = unlockedSkins.p1.includes(skin.id);
+                const isSelected = selectedSkinP1 === skin.id;
+                const card = document.createElement('div');
+                card.className = `skin-card ${isOwned ? 'owned' : ''} ${isSelected ? 'selected' : ''}`;
+                card.innerHTML = `<div class="skin-icon">${skin.icon}</div><div class="skin-name">${skin.name}</div><div class="skin-cost">${isOwned ? '보유중' : skin.cost + ' 🪙'}</div>`;
+                card.onclick = () => {
+                    initAudio();
+                    if (isOwned) {
+                        selectedSkinP1 = skin.id;
+                        safeStorage.setItem('neon_selected_p1', selectedSkinP1);
+                        localToast.innerText = `🛸 1P 기체가 [${skin.name}]으로 설정되었습니다.`;
+                    } else if (savedCoins >= skin.cost) {
+                        savedCoins -= skin.cost;
+                        unlockedSkins.p1.push(skin.id);
+                        selectedSkinP1 = skin.id;
+                        safeStorage.setItem('neon_space_coins', savedCoins);
+                        safeStorage.setItem('neon_unlocked_skins', JSON.stringify(unlockedSkins));
+                        safeStorage.setItem('neon_selected_p1', selectedSkinP1);
+                        playSound('item');
+                        localToast.innerText = `🎉 1P [${skin.name}] 잠금 해제 완료!`;
+                    } else {
+                        localToast.innerText = `🪙 코인이 부족합니다.`;
+                    }
+                    updateShopUI();
+                };
+                p1SkinContainer.appendChild(card);
+            });
+
+            p2SkinContainer.innerHTML = '';
+            if (gameMode === 'coop') {
+                p2SkinContainer.classList.remove('hidden');
+                p2SkinTitle.classList.remove('hidden');
+                skinsData.p2.forEach(skin => {
+                    const isOwned = unlockedSkins.p2.includes(skin.id);
+                    const isSelected = selectedSkinP2 === skin.id;
+                    const card = document.createElement('div');
+                    card.className = `skin-card ${isOwned ? 'owned' : ''} ${isSelected ? 'selected' : ''}`;
+                    card.innerHTML = `<div class="skin-icon">${skin.icon}</div><div class="skin-name">${skin.name}</div><div class="skin-cost">${isOwned ? '보유중' : skin.cost + ' 🪙'}</div>`;
+                    card.onclick = () => {
+                        initAudio();
+                        if (isOwned) {
+                            selectedSkinP2 = skin.id;
+                            safeStorage.setItem('neon_selected_p2', selectedSkinP2);
+                            localToast.innerText = `🤖 2P 기체가 [${skin.name}]으로 설정되었습니다.`;
+                        } else if (savedCoins >= skin.cost) {
+                            savedCoins -= skin.cost;
+                            unlockedSkins.p2.push(skin.id);
+                            selectedSkinP2 = skin.id;
+                            safeStorage.setItem('neon_space_coins', savedCoins);
+                            safeStorage.setItem('neon_unlocked_skins', JSON.stringify(unlockedSkins));
+                            safeStorage.setItem('neon_selected_p2', selectedSkinP2);
+                            playSound('item');
+                            localToast.innerText = `🎉 2P [${skin.name}] 잠금 해제 완료!`;
+                        } else {
+                            localToast.innerText = `🪙 코인이 부족합니다.`;
+                        }
+                        updateShopUI();
+                    };
+                    p2SkinContainer.appendChild(card);
+                });
+            } else {
+                p2SkinContainer.classList.add('hidden');
+                p2SkinTitle.classList.add('hidden');
             }
-            if (entities.nukes === 0) nukeSymbols = "EMPTY";
-            nukeText.innerText = nukeSymbols;
+        }
+
+        upgradeWeaponBtn.onclick = () => {
+            initAudio();
+            const cost = permanentUpgrades.weaponLevel * 60;
+            if (savedCoins >= cost && permanentUpgrades.weaponLevel < 5) {
+                savedCoins -= cost;
+                permanentUpgrades.weaponLevel++;
+                safeStorage.setItem('neon_space_coins', savedCoins);
+                safeStorage.setItem('neon_up_weapon', permanentUpgrades.weaponLevel);
+                playSound('item');
+                localToast.innerText = `⚡ 시작 무기 등급이 LV.${permanentUpgrades.weaponLevel}로 강화되었습니다.`;
+                updateShopUI();
+            }
+        };
+
+        upgradeHpBtn.onclick = () => {
+            initAudio();
+            const cost = permanentUpgrades.maxHp * 70;
+            if (savedCoins >= cost && permanentUpgrades.maxHp < 8) {
+                savedCoins -= cost;
+                permanentUpgrades.maxHp++;
+                safeStorage.setItem('neon_space_coins', savedCoins);
+                safeStorage.setItem('neon_up_maxhp', permanentUpgrades.maxHp);
+                playSound('item');
+                localToast.innerText = `🛡️ 최대 체력이 ${permanentUpgrades.maxHp}칸으로 확장되었습니다.`;
+                updateShopUI();
+            }
+        };
+
+        upgradeNukeBtn.onclick = () => {
+            initAudio();
+            const cost = permanentUpgrades.nukes * 120;
+            if (savedCoins >= cost && permanentUpgrades.nukes < 5) {
+                savedCoins -= cost;
+                permanentUpgrades.nukes++;
+                safeStorage.setItem('neon_space_coins', savedCoins);
+                safeStorage.setItem('neon_up_nukes', permanentUpgrades.nukes);
+                playSound('item');
+                localToast.innerText = `☢️ 시작 핵폭탄 적재량이 ${permanentUpgrades.nukes}발로 증가했습니다.`;
+                updateShopUI();
+            }
+        };
+
+        modeSingleBtn.onclick = () => {
+            gameMode = 'single';
+            modeSingleBtn.classList.add('selected');
+            modeCoopBtn.classList.remove('selected');
+            weaponLvP2UI.classList.add('hidden');
+            nameLabel.innerText = "파일럿 명칭:";
+            if (pilotNameInput.value === "무적함대") pilotNameInput.value = defaultSingleName;
+            currentRankTab = 'single';
+            tabSingleRank.classList.add('active');
+            tabCoopRank.classList.remove('active');
+            renderRankingBoard();
+            updateShopUI();
+        };
+
+        modeCoopBtn.onclick = () => {
+            gameMode = 'coop';
+            modeCoopBtn.classList.add('selected');
+            modeSingleBtn.classList.remove('selected');
+            weaponLvP2UI.classList.remove('hidden');
+            nameLabel.innerText = "팀 이름:";
+            if (pilotNameInput.value === defaultSingleName) pilotNameInput.value = "무적함대";
+            currentRankTab = 'coop';
+            tabCoopRank.classList.add('active');
+            tabSingleRank.classList.remove('active');
+            renderRankingBoard();
+            updateShopUI();
+        };
+
+        // 기록 곳간 클라우드 랭킹 연동
+        async function fetchRanking() {
+            try {
+                const url = lastRowId > 0 ? `${TABLE_URL}?since=${lastRowId}` : TABLE_URL;
+                const res = await fetch(url);
+                if (!res.ok) throw new Error('Fetch failed');
+                const rows = await res.json();
+                if (Array.isArray(rows) && rows.length > 0) {
+                    rows.forEach(r => {
+                        if (!cloudRecords.some(existing => existing.row === r.row)) {
+                            cloudRecords.push(r);
+                        }
+                        if (r.row > lastRowId) lastRowId = r.row;
+                    });
+                }
+                renderRankingBoard();
+            } catch (e) {
+                renderRankingBoard();
+            }
+        }
+
+        function renderRankingBoard() {
+            const list = cloudRecords
+                .filter(r => (r.mode || 'single') === currentRankTab)
+                .sort((a, b) => (Number(b.score) || 0) - (Number(a.score) || 0))
+                .slice(0, 10);
+
+            if (list.length === 0) {
+                rankingList.innerHTML = `<div style="color:#888; text-align:center; padding:8px;">아직 등록된 ${currentRankTab === 'coop' ? '팀' : '개인'} 기록이 없습니다.</div>`;
+                return;
+            }
+
+            rankingList.innerHTML = list.map((item, idx) => `
+                <div class="rank-item">
+                    <span><strong>#${idx + 1}</strong> ${String(item.name || '대원').replace(/</g, '&lt;')}</span>
+                    <span style="color:var(--neon-yellow)">${Number(item.score || 0).toLocaleString()}점 (🪙${item.coins || 0})</span>
+                </div>
+            `).join('');
+        }
+
+        async function saveRecordToCloud(finalScore) {
+            const pilotName = (pilotNameInput.value || '').trim().slice(0, 16) || defaultSingleName;
+            try {
+                const res = await fetch(TABLE_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        name: pilotName,
+                        mode: gameMode,
+                        score: finalScore,
+                        coins: savedCoins
+                    })
+                });
+                const data = await res.json();
+                if (data.ok) {
+                    await fetchRanking();
+                } else {
+                    localToast.innerText = `저장 실패: ${data.error || '오류'}`;
+                }
+            } catch (e) {}
+        }
+
+        tabSingleRank.onclick = () => {
+            currentRankTab = 'single';
+            tabSingleRank.classList.add('active');
+            tabCoopRank.classList.remove('active');
+            renderRankingBoard();
+        };
+
+        tabCoopRank.onclick = () => {
+            currentRankTab = 'coop';
+            tabCoopRank.classList.add('active');
+            tabSingleRank.classList.remove('active');
+            renderRankingBoard();
+        };
+
+        // 캔버스 및 배경 별 초기화
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        function createStars() {
+            entities.stars = [];
+            for (let i = 0; i < 100; i++) {
+                entities.stars.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    size: Math.random() * 2,
+                    speed: Math.random() * 2.5 + 1
+                });
+            }
+        }
+
+        function init() {
+            resize();
+            createStars();
+            entities.player1.x = canvas.width / 2 - (gameMode === 'coop' ? 50 : 0);
+            entities.player1.y = canvas.height * 0.8;
+            entities.player1.targetX = entities.player1.x;
+            entities.player1.targetY = entities.player1.y;
+            entities.player2.x = canvas.width / 2 + 50;
+            entities.player2.y = canvas.height * 0.8;
+        }
+
+        window.addEventListener('resize', resize);
+
+        function refreshPilotFruitNameOnRestart() {
+            if (gameMode === 'single') {
+                const currentVal = (pilotNameInput.value || '').trim();
+                // 기본 자동 생성 패턴(과일+날짜)을 사용 중이거나 비어 있을 때 새로운 과일 이름으로 갱신
+                if (!currentVal || currentVal === defaultSingleName || /^[가-힣]+\d{6}$/.test(currentVal)) {
+                    defaultSingleName = generateDefaultPilotName();
+                    pilotNameInput.value = defaultSingleName;
+                }
+            }
+        }
+
+        function updateNukeUI() {
+            nukeText.innerText = entities.nukes > 0 ? "☢ ".repeat(entities.nukes).trim() : "EMPTY";
         }
 
         function updateScore(newScore) {
@@ -2076,42 +2343,599 @@
             if (score > highScore) {
                 highScore = score;
                 highScoreElement.innerText = highScore;
+                safeStorage.setItem('neon_space_highscore', highScore);
+            }
+        }
+
+        function spawnExplosion(x, y, color, count = 12) {
+            for (let i = 0; i < count; i++) entities.particles.push(new Particle(x, y, color));
+            playSound('explosion');
+        }
+
+        function triggerNuke() {
+            if (!gameActive || isVictoryEnding || entities.nukes <= 0) return;
+            entities.nukes--;
+            updateNukeUI();
+            nukeFlashAlpha = 1.0;
+            playSound('nuke');
+            entities.enemyBullets = [];
+            entities.enemies.forEach(e => {
+                spawnExplosion(e.x, e.y, e.color, 8);
+                score += e.type === 'square' ? 150 : 50;
+            });
+            entities.enemies = [];
+            updateScore(score);
+
+            entities.bosses.forEach(b => {
+                b.hp -= b.maxHp * 0.2;
+                b.hitFlashTime = Date.now() + 150;
+            });
+            entities.eliteEnemies.forEach(el => {
+                el.hp -= el.maxHp * 0.5;
+                el.hitFlashTime = Date.now() + 150;
+            });
+        }
+
+        window.addEventListener('keydown', e => {
+            if (e.code === 'Space' || e.key === 'n' || e.key === 'N') {
+                if (gameActive && document.activeElement !== pilotNameInput) {
+                    e.preventDefault();
+                    triggerNuke();
+                }
+            }
+            if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
+                if (gameActive) e.preventDefault();
+                keysPressed[e.key] = true;
+            }
+            const k = e.key.toLowerCase();
+            if (k === 'w' || k === 'ㅈ') keysPressed.w = true;
+            if (k === 'a' || k === 'ㅁ') keysPressed.a = true;
+            if (k === 's' || k === 'ㄴ') keysPressed.s = true;
+            if (k === 'd' || k === 'ㅇ') keysPressed.d = true;
+        });
+
+        window.addEventListener('keyup', e => {
+            if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
+                keysPressed[e.key] = false;
+            }
+            const k = e.key.toLowerCase();
+            if (k === 'w' || k === 'ㅈ') keysPressed.w = false;
+            if (k === 'a' || k === 'ㅁ') keysPressed.a = false;
+            if (k === 's' || k === 'ㄴ') keysPressed.s = false;
+            if (k === 'd' || k === 'ㅇ') keysPressed.d = false;
+        });
+
+        nukeBtn.onclick = triggerNuke;
+
+        window.addEventListener('mousemove', e => {
+            if (gameActive && !isVictoryEnding) {
+                entities.player1.targetX = e.clientX;
+                entities.player1.targetY = e.clientY;
+            }
+        });
+
+        window.addEventListener('touchmove', e => {
+            if (gameActive && !isVictoryEnding) {
+                e.preventDefault();
+                entities.player1.targetX = e.touches[0].clientX;
+                entities.player1.targetY = e.touches[0].clientY;
+            }
+        }, { passive: false });
+
+        function playerTakeDamage(playerType = 'p1') {
+            const p = playerType === 'p1' ? entities.player1 : entities.player2;
+            if (p.invincible) return;
+            entities.hp--;
+            updateHPUI();
+            if (entities.hp <= 0) {
+                gameOver();
+            } else {
+                p.invincible = true;
+                p.invincibleTime = Date.now() + 1500;
+                spawnExplosion(p.x, p.y, p.color, 18);
+            }
+        }
+
+        function fireWeapon(p, color) {
+            const pl = p.powerLevel;
+            if (pl === 1) {
+                entities.bullets.push(new Bullet(p.x, p.y - 20, 0, -14, color));
+            } else if (pl === 2) {
+                entities.bullets.push(new Bullet(p.x - 8, p.y - 20, 0, -14, color));
+                entities.bullets.push(new Bullet(p.x + 8, p.y - 20, 0, -14, color));
+            } else if (pl === 3) {
+                entities.bullets.push(new Bullet(p.x, p.y - 20, 0, -14, color));
+                entities.bullets.push(new Bullet(p.x, p.y - 20, -2.5, -13.5, color));
+                entities.bullets.push(new Bullet(p.x, p.y - 20, 2.5, -13.5, color));
+            } else if (pl === 4) {
+                entities.bullets.push(new Bullet(p.x - 6, p.y - 20, -0.5, -14, color));
+                entities.bullets.push(new Bullet(p.x + 6, p.y - 20, 0.5, -14, color));
+                entities.bullets.push(new Bullet(p.x - 12, p.y - 20, -4, -13, color));
+                entities.bullets.push(new Bullet(p.x + 12, p.y - 20, 4, -13, color));
+            } else if (pl >= 5) {
+                entities.bullets.push(new Bullet(p.x, p.y - 20, 0, -14, color));
+                entities.bullets.push(new Bullet(p.x, p.y - 20, -2.5, -13.5, color));
+                entities.bullets.push(new Bullet(p.x, p.y - 20, 2.5, -13.5, color));
+                entities.bullets.push(new Bullet(p.x, p.y - 20, -5, -12.5, color));
+                entities.bullets.push(new Bullet(p.x, p.y - 20, 5, -12.5, color));
+            }
+        }
+
+        function drawPlayer1() {
+            const p1 = entities.player1;
+            if (p1.invincible && Date.now() % 200 < 100) return;
+            ctx.save();
+            ctx.translate(p1.x, p1.y);
+            ctx.strokeStyle = p1.color;
+            ctx.lineWidth = 3;
+            ctx.shadowBlur = 20;
+            ctx.shadowColor = p1.color;
+
+            if (selectedSkinP1 === 'robot') {
+                ctx.beginPath(); ctx.arc(0, -14, 8, 0, Math.PI * 2); ctx.stroke();
+                ctx.fillStyle = p1.color; ctx.beginPath(); ctx.arc(-3, -14, 1.5, 0, Math.PI * 2); ctx.arc(3, -14, 1.5, 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath(); ctx.moveTo(0, -6); ctx.lineTo(0, -3); ctx.stroke();
+                ctx.beginPath(); ctx.rect(-10, -3, 20, 18); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(-5, 15); ctx.lineTo(-5, 25); ctx.moveTo(5, 15); ctx.lineTo(5, 25); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(-10, 2); ctx.lineTo(-17, 7); ctx.moveTo(10, 2); ctx.lineTo(17, 7); ctx.stroke();
+            } else if (selectedSkinP1 === 'dragon') {
+                ctx.beginPath();
+                ctx.moveTo(0, -24); ctx.lineTo(-18, 12); ctx.lineTo(-6, 6); ctx.lineTo(0, 15); ctx.lineTo(6, 6); ctx.lineTo(18, 12);
+                ctx.closePath(); ctx.stroke();
+            } else {
+                ctx.beginPath(); ctx.arc(0, 0, 13, 0, Math.PI * 2); ctx.stroke();
+                ctx.beginPath(); ctx.ellipse(0, 0, 22, 6, Math.PI / 4, 0, Math.PI * 2); ctx.stroke();
+            }
+
+            if (p1.speedBoostUntil && Date.now() < p1.speedBoostUntil) {
+                ctx.strokeStyle = '#00f3ff';
+                ctx.beginPath(); ctx.arc(0, 0, 26, 0, Math.PI * 2); ctx.stroke();
+            }
+            ctx.restore();
+        }
+
+        function drawPlayer2() {
+            const p2 = entities.player2;
+            if (p2.invincible && Date.now() % 200 < 100) return;
+            ctx.save();
+            ctx.translate(p2.x, p2.y);
+            ctx.strokeStyle = p2.color;
+            ctx.lineWidth = 3;
+            ctx.shadowBlur = 20;
+            ctx.shadowColor = p2.color;
+
+            if (selectedSkinP2 === 'striped_robot') {
+                ctx.strokeRect(-10, -18, 20, 10);
+                ctx.strokeStyle = '#ffea00'; ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.arc(-4, -13, 2, Math.PI, 0, false); ctx.arc(4, -13, 2, Math.PI, 0, false); ctx.stroke();
+                ctx.strokeStyle = p2.color; ctx.lineWidth = 3;
+                ctx.beginPath(); ctx.moveTo(0, -8); ctx.lineTo(0, -5); ctx.stroke();
+                ctx.strokeRect(-12, -5, 24, 16);
+                ctx.beginPath(); ctx.moveTo(-6, 11); ctx.lineTo(-6, 21); ctx.moveTo(6, 11); ctx.lineTo(6, 21); ctx.stroke();
+                ctx.beginPath(); ctx.arc(-6, 23, 3, 0, Math.PI * 2); ctx.arc(6, 23, 3, 0, Math.PI * 2); ctx.stroke();
+            } else if (selectedSkinP2 === 'phoenix') {
+                ctx.beginPath();
+                ctx.moveTo(0, -22); ctx.quadraticCurveTo(-14, -6, -24, 8); ctx.lineTo(0, 16); ctx.lineTo(24, 8); ctx.quadraticCurveTo(14, -6, 0, -22);
+                ctx.closePath(); ctx.stroke();
+            } else {
+                ctx.strokeRect(-14, -14, 28, 28);
+                ctx.strokeRect(-22, -10, 6, 20);
+                ctx.strokeRect(16, -10, 6, 20);
+            }
+
+            if (p2.speedBoostUntil && Date.now() < p2.speedBoostUntil) {
+                ctx.strokeStyle = '#ffea00';
+                ctx.beginPath(); ctx.arc(0, 0, 26, 0, Math.PI * 2); ctx.stroke();
+            }
+            ctx.restore();
+        }
+
+        function gameLoop() {
+            if (!gameActive) return;
+            animationId = requestAnimationFrame(gameLoop);
+
+            // 5스테이지 클리어 시 밝은 평화 엔딩 그림 출력
+            if (isVictoryEnding) {
+                endingTimer++;
+                ctx.fillStyle = '#071326';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                ctx.save();
+                ctx.translate(canvas.width / 2, canvas.height / 2 - 40);
+
+                // 밝은 태양 빛
+                ctx.shadowBlur = 60; ctx.shadowColor = '#ffdd00';
+                ctx.fillStyle = '#ffea00'; ctx.beginPath(); ctx.arc(0, -60, 65, 0, Math.PI * 2); ctx.fill();
+
+                // 푸른 지구
+                ctx.shadowBlur = 35; ctx.shadowColor = '#00f3ff';
+                ctx.fillStyle = '#0077ff'; ctx.beginPath(); ctx.arc(0, 65, 95, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#39ff14'; ctx.beginPath(); ctx.arc(-30, 45, 35, 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath(); ctx.arc(35, 75, 25, 0, Math.PI * 2); ctx.fill();
+
+                // 귀환하는 영웅 비행기
+                ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3;
+                ctx.beginPath(); ctx.moveTo(-25, -15); ctx.lineTo(-40, 10); ctx.lineTo(-25, 3); ctx.lineTo(-10, 10); ctx.closePath(); ctx.stroke();
+                if (gameMode === 'coop') {
+                    ctx.strokeStyle = '#ff88ff';
+                    ctx.beginPath(); ctx.moveTo(25, -15); ctx.lineTo(10, 10); ctx.lineTo(25, 3); ctx.lineTo(40, 10); ctx.closePath(); ctx.stroke();
+                }
+
+                ctx.restore();
+                ctx.fillStyle = "#ffffff"; ctx.font = "bold 28px Arial"; ctx.textAlign = "center";
+                ctx.fillText("🌟 UNIVERSE PEACEFUL ENDING 🌟", canvas.width / 2, canvas.height / 2 + 120);
+                ctx.font = "16px Arial"; ctx.fillStyle = "#fefe33";
+                ctx.fillText(`FINAL SCORE: ${score.toLocaleString()} | COINS: ${savedCoins}`, canvas.width / 2, canvas.height / 2 + 155);
+
+                if (endingTimer === 200) {
+                    finalizeVictoryOverlay();
+                }
+                return;
+            }
+
+            ctx.fillStyle = 'rgba(5, 5, 8, 0.3)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            const now = Date.now();
+            const p1 = entities.player1;
+            const p2 = entities.player2;
+
+            if (p1.invincible && now > p1.invincibleTime) p1.invincible = false;
+            if (p2.invincible && now > p2.invincibleTime) p2.invincible = false;
+
+            if (p1.laserActive) {
+                const rem = (p1.laserEndTime - now) / 1000;
+                if (rem <= 0) { p1.laserActive = false; if (!p2.laserActive) laserTimerUI.classList.add('hidden'); }
+                else { timeLeftElement.innerText = rem.toFixed(1); if (now % 100 < 20) playSound('laser'); }
+            }
+            if (gameMode === 'coop' && p2.laserActive) {
+                const rem = (p2.laserEndTime - now) / 1000;
+                if (rem <= 0) { p2.laserActive = false; if (!p1.laserActive) laserTimerUI.classList.add('hidden'); }
+                else { timeLeftElement.innerText = rem.toFixed(1); if (now % 100 < 20) playSound('laser'); }
+            }
+
+            entities.stars.forEach(s => {
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+                ctx.beginPath(); ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2); ctx.fill();
+                s.y += s.speed; if (s.y > canvas.height) s.y = 0;
+            });
+
+            // 1P 조작: 방향키 + 마우스 겸용
+            const p1SpeedVal = (p1.speedBoostUntil && now < p1.speedBoostUntil) ? 11 : 7;
+            if (keysPressed.ArrowUp) p1.targetY -= p1SpeedVal;
+            if (keysPressed.ArrowDown) p1.targetY += p1SpeedVal;
+            if (keysPressed.ArrowLeft) p1.targetX -= p1SpeedVal;
+            if (keysPressed.ArrowRight) p1.targetX += p1SpeedVal;
+            p1.targetX = Math.max(p1.radius, Math.min(canvas.width - p1.radius, p1.targetX));
+            p1.targetY = Math.max(p1.radius, Math.min(canvas.height - p1.radius, p1.targetY));
+
+            p1.x += (p1.targetX - p1.x) * p1.speed;
+            p1.y += (p1.targetY - p1.y) * p1.speed;
+
+            // 2P 조작: WASD
+            if (gameMode === 'coop') {
+                const p2SpeedVal = (p2.speedBoostUntil && now < p2.speedBoostUntil) ? 11 : 7;
+                if (keysPressed.w) p2.y -= p2SpeedVal;
+                if (keysPressed.s) p2.y += p2SpeedVal;
+                if (keysPressed.a) p2.x -= p2SpeedVal;
+                if (keysPressed.d) p2.x += p2SpeedVal;
+                p2.x = Math.max(p2.radius, Math.min(canvas.width - p2.radius, p2.x));
+                p2.y = Math.max(p2.radius, Math.min(canvas.height - p2.radius, p2.y));
+            }
+
+            // 합체 레이저 감지
+            let synergyActive = false, midX = 0, midY = 0;
+            if (gameMode === 'coop' && Math.hypot(p1.x - p2.x, p1.y - p2.y) <= 50) {
+                synergyActive = true;
+                midX = (p1.x + p2.x) / 2;
+                midY = (p1.y + p2.y) / 2;
+            }
+
+            drawPlayer1();
+            if (gameMode === 'coop') drawPlayer2();
+
+            if (synergyActive) {
+                ctx.save();
+                ctx.strokeStyle = '#fefe33'; ctx.lineWidth = 4; ctx.shadowBlur = 15; ctx.shadowColor = '#fefe33';
+                ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+                ctx.restore();
+
+                ctx.save();
+                const grad = ctx.createLinearGradient(midX - 35, 0, midX + 35, 0);
+                grad.addColorStop(0, 'rgba(254, 254, 51, 0)');
+                grad.addColorStop(0.5, 'white');
+                grad.addColorStop(1, 'rgba(254, 254, 51, 0)');
+                ctx.fillStyle = grad; ctx.shadowBlur = 40; ctx.shadowColor = '#fefe33';
+                ctx.fillRect(midX - 35, 0, 70, midY);
+                ctx.restore();
+                if (now % 60 < 20) playSound('synergyLaser');
+            } else {
+                if (p1.laserActive) {
+                    const grad = ctx.createLinearGradient(p1.x - 15, 0, p1.x + 15, 0);
+                    grad.addColorStop(0, 'rgba(0, 243, 255, 0)'); grad.addColorStop(0.5, 'white'); grad.addColorStop(1, 'rgba(0, 243, 255, 0)');
+                    ctx.fillStyle = grad; ctx.fillRect(p1.x - 15, 0, 30, p1.y);
+                } else if (now % 120 < 20) {
+                    fireWeapon(p1, '#00f3ff');
+                }
+
+                if (gameMode === 'coop') {
+                    if (p2.laserActive) {
+                        const grad = ctx.createLinearGradient(p2.x - 15, 0, p2.x + 15, 0);
+                        grad.addColorStop(0, 'rgba(255, 0, 255, 0)'); grad.addColorStop(0.5, 'white'); grad.addColorStop(1, 'rgba(255, 0, 255, 0)');
+                        ctx.fillStyle = grad; ctx.fillRect(p2.x - 15, 0, 30, p2.y);
+                    } else if (now % 120 < 20) {
+                        fireWeapon(p2, '#ff00ff');
+                    }
+                }
+            }
+
+            // 아군 총알
+            for (let i = entities.bullets.length - 1; i >= 0; i--) {
+                const b = entities.bullets[i];
+                b.update(); b.draw();
+                if (b.y < -20) entities.bullets.splice(i, 1);
+            }
+
+            // 적군 총알
+            for (let i = entities.enemyBullets.length - 1; i >= 0; i--) {
+                const eb = entities.enemyBullets[i];
+                eb.update(); eb.draw();
+                if (Math.hypot(p1.x - eb.x, p1.y - eb.y) < p1.radius + eb.radius) {
+                    playerTakeDamage('p1'); entities.enemyBullets.splice(i, 1); continue;
+                }
+                if (gameMode === 'coop' && Math.hypot(p2.x - eb.x, p2.y - eb.y) < p2.radius + eb.radius) {
+                    playerTakeDamage('p2'); entities.enemyBullets.splice(i, 1); continue;
+                }
+                if (eb.y > canvas.height + 20 || eb.x < -20 || eb.x > canvas.width + 20) {
+                    entities.enemyBullets.splice(i, 1);
+                }
+            }
+
+            // 낙하 코인
+            for (let ci = entities.coins.length - 1; ci >= 0; ci--) {
+                const coin = entities.coins[ci];
+                coin.update(); coin.draw();
+                if (Math.hypot(p1.x - coin.x, p1.y - coin.y) < p1.radius + coin.radius ||
+                    (gameMode === 'coop' && Math.hypot(p2.x - coin.x, p2.y - coin.y) < p2.radius + coin.radius)) {
+                    playSound('item');
+                    savedCoins++;
+                    safeStorage.setItem('neon_space_coins', savedCoins);
+                    gameCoinText.innerText = savedCoins;
+                    entities.coins.splice(ci, 1);
+                } else if (coin.y > canvas.height + 20) {
+                    entities.coins.splice(ci, 1);
+                }
+            }
+
+            // 보스 + 육각형 정예 적 동시 출현
+            if (score >= nextBossScore && entities.bosses.length === 0 && bossCount < TOTAL_BOSSES) {
+                const cur = bossCount + 1;
+                if (cur === 5) {
+                    entities.bosses.push(new Boss(5, 0, 2));
+                    entities.bosses.push(new Boss(5, 1, 2));
+                } else {
+                    entities.bosses.push(new Boss(cur, 0, 1));
+                }
+
+                // 스테이지별 보스 호위 정예 적 소환 수 (1단계: 0개, 2단계: 1개, 3단계: 2개, 4단계 이상: 5개)
+                let escortCount = 0;
+                if (cur === 2) escortCount = 1;
+                else if (cur === 3) escortCount = 2;
+                else if (cur >= 4) escortCount = 5;
+
+                for (let i = 0; i < escortCount; i++) {
+                    const spawnX = (canvas.width / (escortCount + 1)) * (i + 1);
+                    const spawnY = 200 + (i % 2) * 35;
+                    entities.eliteEnemies.push(new EliteHexagonEnemy(spawnX, spawnY));
+                }
+            }
+
+            // 보스 처리
+            for (let bi = entities.bosses.length - 1; bi >= 0; bi--) {
+                const b = entities.bosses[bi];
+                b.update(); b.draw(bi, entities.bosses.length);
+                if (Math.hypot(p1.x - b.x, p1.y - b.y) < p1.radius + b.radius) playerTakeDamage('p1');
+                if (gameMode === 'coop' && Math.hypot(p2.x - b.x, p2.y - b.y) < p2.radius + b.radius) playerTakeDamage('p2');
+
+                for (let bIndex = entities.bullets.length - 1; bIndex >= 0; bIndex--) {
+                    const bullet = entities.bullets[bIndex];
+                    if (Math.hypot(bullet.x - b.x, bullet.y - b.y) < bullet.radius + b.radius) {
+                        b.hp -= 2; b.hitFlashTime = Date.now() + 60;
+                        entities.bullets.splice(bIndex, 1);
+                    }
+                }
+
+                if (p1.laserActive && Math.abs(p1.x - b.x) < b.radius + 15 && b.y < p1.y) { b.hp -= 1.5; b.hitFlashTime = Date.now() + 50; }
+                if (gameMode === 'coop' && p2.laserActive && Math.abs(p2.x - b.x) < b.radius + 15 && b.y < p2.y) { b.hp -= 1.5; b.hitFlashTime = Date.now() + 50; }
+                if (synergyActive && Math.abs(midX - b.x) < b.radius + 35 && b.y < midY) { b.hp -= 4.0; b.hitFlashTime = Date.now() + 60; }
+
+                if (b.hp <= 0) {
+                    spawnExplosion(b.x, b.y, b.color, 50);
+                    score += 1000; updateScore(score);
+                    for (let c = 0; c < 15; c++) entities.coins.push(new Coin(b.x + (Math.random() - 0.5) * 60, b.y));
+                    entities.bosses.splice(bi, 1);
+
+                    if (entities.bosses.length === 0) {
+                        bossCount++;
+                        // 보스 격파 시 필살 폭탄 +2 지급
+                        entities.nukes = Math.min(5, entities.nukes + 2);
+                        updateNukeUI();
+                        if (bossCount >= TOTAL_BOSSES) {
+                            gameClear();
+                        } else {
+                            // 다음 스테이지까지 점수 간격 2배 증가
+                            nextBossInterval *= 2;
+                            nextBossScore = score + Math.floor(nextBossInterval);
+                        }
+                    }
+                }
+            }
+
+            // 육각형 정예 적 처리
+            for (let eli = entities.eliteEnemies.length - 1; eli >= 0; eli--) {
+                const el = entities.eliteEnemies[eli];
+                el.update(); el.draw();
+                if (Math.hypot(p1.x - el.x, p1.y - el.y) < p1.radius + el.radius) playerTakeDamage('p1');
+                if (gameMode === 'coop' && Math.hypot(p2.x - el.x, p2.y - el.y) < p2.radius + el.radius) playerTakeDamage('p2');
+
+                for (let bIndex = entities.bullets.length - 1; bIndex >= 0; bIndex--) {
+                    const bullet = entities.bullets[bIndex];
+                    if (Math.hypot(bullet.x - el.x, bullet.y - el.y) < bullet.radius + el.radius) {
+                        el.hp -= 1; el.hitFlashTime = Date.now() + 60;
+                        entities.bullets.splice(bIndex, 1);
+                    }
+                }
+                if (synergyActive && Math.abs(midX - el.x) < el.radius + 35 && el.y < midY) { el.hp -= 2.5; el.hitFlashTime = Date.now() + 60; }
+
+                if (el.hp <= 0) {
+                    spawnExplosion(el.x, el.y, el.color, 25);
+                    score += 400; updateScore(score);
+                    for (let c = 0; c < 5; c++) entities.coins.push(new Coin(el.x, el.y));
+                    entities.eliteEnemies.splice(eli, 1);
+                }
+            }
+
+            // 일반 졸병 스폰
+            if (entities.bosses.length === 0 && Math.random() < Math.min(0.025 + (score / 40000), 0.1)) {
+                entities.enemies.push(new Enemy());
+            }
+
+            for (let ei = entities.enemies.length - 1; ei >= 0; ei--) {
+                const enemy = entities.enemies[ei];
+                enemy.update(); enemy.draw();
+                if (Math.hypot(p1.x - enemy.x, p1.y - enemy.y) < p1.radius + enemy.radius) {
+                    playerTakeDamage('p1'); entities.enemies.splice(ei, 1); continue;
+                }
+                if (gameMode === 'coop' && Math.hypot(p2.x - enemy.x, p2.y - enemy.y) < p2.radius + enemy.radius) {
+                    playerTakeDamage('p2'); entities.enemies.splice(ei, 1); continue;
+                }
+
+                let died = false;
+                if (p1.laserActive && Math.abs(p1.x - enemy.x) < enemy.radius + 15 && enemy.y < p1.y) { enemy.hp -= 0.2; if (enemy.hp <= 0) died = true; }
+                if (gameMode === 'coop' && p2.laserActive && Math.abs(p2.x - enemy.x) < enemy.radius + 15 && enemy.y < p2.y) { enemy.hp -= 0.2; if (enemy.hp <= 0) died = true; }
+                if (synergyActive && Math.abs(midX - enemy.x) < enemy.radius + 35 && enemy.y < midY) { enemy.hp -= 1.2; if (enemy.hp <= 0) died = true; }
+
+                for (let bi = entities.bullets.length - 1; bi >= 0; bi--) {
+                    const bullet = entities.bullets[bi];
+                    if (Math.hypot(bullet.x - enemy.x, bullet.y - enemy.y) < bullet.radius + enemy.radius) {
+                        enemy.hp -= 1; enemy.hitFlashTime = Date.now() + 80;
+                        entities.bullets.splice(bi, 1);
+                        if (enemy.hp <= 0) died = true;
+                    }
+                }
+
+                if (died) {
+                    spawnExplosion(enemy.x, enemy.y, enemy.color);
+                    score += (enemy.enemyType === 'carrier' || enemy.enemyType === 'slow_tank') ? 150 : (enemy.enemyType === 'zigzag' ? 100 : 50);
+                    updateScore(score);
+                    if (Math.random() < 0.5) {
+                        for (let c = 0; c < (enemy.maxHp >= 5 ? 2 : 1); c++) entities.coins.push(new Coin(enemy.x, enemy.y));
+                    }
+
+                    // 일반 적 격파 시 드롭 확률: 35% (체력 칸에 상관없이 4가지 아이템 균등 드롭)
+                    if (Math.random() < 0.35) {
+                        const types = ['heal', 'power', 'speed', 'laser'];
+                        const chosen = types[Math.floor(Math.random() * types.length)];
+                        entities.items.push(new Item(chosen, enemy.x, enemy.y));
+                    }
+                    entities.enemies.splice(ei, 1);
+                } else if (enemy.y > canvas.height + 50 || enemy.x < -100 || enemy.x > canvas.width + 100) {
+                    entities.enemies.splice(ei, 1);
+                }
+            }
+
+            // 아이템 획득 처리
+            for (let i = entities.items.length - 1; i >= 0; i--) {
+                const item = entities.items[i];
+                item.update(); item.draw();
+                const d1 = Math.hypot(p1.x - item.x, p1.y - item.y);
+                const d2 = gameMode === 'coop' ? Math.hypot(p2.x - item.x, p2.y - item.y) : Infinity;
+
+                if (d1 < p1.radius + item.radius || d2 < p2.radius + item.radius) {
+                    playSound('item');
+                    const targetPlayer = d1 < d2 ? p1 : p2;
+
+                    if (item.type === 'laser') {
+                        targetPlayer.laserActive = true;
+                        targetPlayer.laserEndTime = Date.now() + 5000;
+                        laserTimerUI.classList.remove('hidden');
+                    } else if (item.type === 'heal') {
+                        entities.hp = Math.min(entities.maxHp, entities.hp + 1);
+                        updateHPUI();
+                    } else if (item.type === 'power') {
+                        targetPlayer.powerLevel = Math.min(5, targetPlayer.powerLevel + 1);
+                        weaponLvP1Text.innerText = entities.player1.powerLevel;
+                        if (gameMode === 'coop') weaponLvP2Text.innerText = entities.player2.powerLevel;
+                    } else if (item.type === 'speed') {
+                        targetPlayer.speedBoostUntil = Date.now() + 10000;
+                    }
+                    entities.items.splice(i, 1);
+                } else if (item.y > canvas.height + 20) {
+                    entities.items.splice(i, 1);
+                }
+            }
+
+            // 파티클 처리
+            for (let i = entities.particles.length - 1; i >= 0; i--) {
+                const pt = entities.particles[i];
+                pt.update(); pt.draw();
+                if (pt.alpha <= 0) entities.particles.splice(i, 1);
+            }
+
+            if (nukeFlashAlpha > 0) {
+                ctx.save();
+                ctx.fillStyle = `rgba(255, 235, 205, ${nukeFlashAlpha})`;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.restore();
+                nukeFlashAlpha -= 0.04;
             }
         }
 
         function startGame() {
             initAudio();
             gameActive = true;
+            isVictoryEnding = false;
+            endingTimer = 0;
             bossCount = 0;
-            nextBossScore = 1000; 
-            
+            nextBossInterval = 1000;
+            nextBossScore = 1000;
+
             entities.maxHp = permanentUpgrades.maxHp;
             entities.hp = permanentUpgrades.maxHp;
-            entities.nukes = permanentUpgrades.nukes; 
-            
-            entities.player1.powerLevel = permanentUpgrades.weaponLevel; 
-            entities.player2.powerLevel = permanentUpgrades.weaponLevel; 
-            
+            entities.nukes = permanentUpgrades.nukes;
+
+            entities.player1.powerLevel = permanentUpgrades.weaponLevel;
+            entities.player2.powerLevel = permanentUpgrades.weaponLevel;
+            entities.player1.speedBoostUntil = 0;
+            entities.player2.speedBoostUntil = 0;
+
             weaponLvP1Text.innerText = entities.player1.powerLevel;
             weaponLvP2Text.innerText = entities.player2.powerLevel;
-            
+
             recreateHpBars();
             updateHPUI();
             updateNukeUI();
             updateScore(0);
-            
-            entities.enemies = []; entities.bullets = []; entities.enemyBullets = []; entities.items = []; entities.particles = [];
-            entities.bosses = []; entities.coins = [];
-            
+
+            entities.enemies = [];
+            entities.eliteEnemies = [];
+            entities.bullets = [];
+            entities.enemyBullets = [];
+            entities.items = [];
+            entities.particles = [];
+            entities.bosses = [];
+            entities.coins = [];
+
             entities.player1.laserActive = false; entities.player1.invincible = false;
             entities.player2.laserActive = false; entities.player2.invincible = false;
 
-            laserTimerUI.classList.add('hidden'); 
-            overlay.classList.add('hidden'); 
+            laserTimerUI.classList.add('hidden');
+            overlay.classList.add('hidden');
             nukeBtn.classList.remove('hidden');
             titleText.classList.remove('clear');
-            
-            init(); 
+
+            init();
+            cancelAnimationFrame(animationId);
             requestAnimationFrame(gameLoop);
         }
 
@@ -2120,49 +2944,62 @@
             cancelAnimationFrame(animationId);
             playSound('gameOver');
             nukeBtn.classList.add('hidden');
-            
-            if (score >= highScore) {
-                await saveHighScore(score);
-            }
-            
+
+            await saveRecordToCloud(score);
+            updateShopUI();
+            refreshPilotFruitNameOnRestart();
+
             titleText.innerText = "MISSION FAILED";
             titleText.classList.remove('clear');
-            messageText.innerHTML = `최종 합산 점수: <strong>${score}</strong><br>최고 점수: <strong>${highScore}</strong>`;
-            
-            updateShopUI(); 
-
+            messageText.innerHTML = `최종 합산 점수: <strong>${score.toLocaleString()}</strong><br>보유 코인: <strong>${savedCoins} 🪙</strong>`;
             startBtn.innerText = "RETRY";
             overlay.classList.remove('hidden');
         }
 
-        async function gameClear() {
-            gameActive = false;
-            cancelAnimationFrame(animationId);
+        function gameClear() {
+            isVictoryEnding = true;
+            endingTimer = 0;
+            playSound('victory');
             nukeBtn.classList.add('hidden');
-            
-            if (score >= highScore) {
-                await saveHighScore(score);
-            }
+            saveRecordToCloud(score);
+        }
+
+        function finalizeVictoryOverlay() {
+            gameActive = false;
+            isVictoryEnding = false;
+            cancelAnimationFrame(animationId);
+            updateShopUI();
+            refreshPilotFruitNameOnRestart();
 
             titleText.innerText = "ALL STAGES CLEAR!";
             titleText.classList.add('clear');
-            messageText.innerHTML = `축하합니다! 대원들의 강력한 우주 전술 협동으로 5단계 보스 무리를 격파했습니다.<br>최종 스코어: <strong>${score}</strong>`;
-            
-            updateShopUI(); 
-
+            messageText.innerHTML = `축하합니다! 우주의 평화를 지켜냈습니다.<br>최종 스코어: <strong>${score.toLocaleString()}</strong> | 보유 코인: <strong>${savedCoins} 🪙</strong>`;
             startBtn.innerText = "PLAY AGAIN";
             overlay.classList.remove('hidden');
-            for(let i=0; i<100; i++) {
-                setTimeout(() => { spawnExplosion(Math.random() * canvas.width, Math.random() * canvas.height, `hsl(${Math.random()*360}, 100%, 50%)`, 5); }, i * 20);
-            }
         }
 
         startBtn.onclick = startGame;
 
-        window.onload = function() {
+        openShopBtn.onclick = () => {
+            initAudio();
+            updateShopUI();
+            shopModal.classList.remove('hidden');
+        };
+
+        closeShopBtn.onclick = () => {
+            shopModal.classList.add('hidden');
+        };
+
+        shopModal.onclick = (e) => {
+            if (e.target === shopModal) {
+                shopModal.classList.add('hidden');
+            }
+        };
+
+        window.onload = function () {
             init();
-            updateShopUI(); 
-            initFirebaseAndLoad();
+            updateShopUI();
+            fetchRanking();
         };
     </script>
 </body>
