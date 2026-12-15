@@ -372,6 +372,68 @@
   .penalty-row { border-top: 1px dashed #3b1f5e; padding-top: 4px; margin-top: 2px; }
   .penalty-value { color: #f87171 !important; font-weight: 700; }
 
+  /* ── 닉네임 입력 모달 ─────────────────────────────── */
+  #nick-modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.7);
+    display: none; align-items: center; justify-content: center;
+    z-index: 120;
+  }
+  #nick-modal-overlay.show { display: flex; }
+  #nick-modal {
+    background: #16162e; border: 2px solid #f59e0b; border-radius: 16px;
+    padding: 28px 36px; display: flex; flex-direction: column;
+    align-items: center; gap: 10px; min-width: 300px;
+    box-shadow: 0 0 50px rgba(245,158,11,0.35);
+    user-select: text; -webkit-user-select: text;
+  }
+  .nick-title { font-size: 24px; font-weight: 800; color: #fbbf24; letter-spacing: 2px; }
+  .nick-score { font-size: 15px; color: #c4b5fd; }
+  .nick-sub { font-size: 12px; color: #9ca3af; }
+  #nick-input {
+    width: 200px; padding: 10px 12px; font-size: 20px; text-align: center;
+    background: #0f0f23; color: #fff; border: 2px solid #4c1d95;
+    border-radius: 10px; outline: none; letter-spacing: 2px;
+  }
+  #nick-input:focus { border-color: #f59e0b; }
+  #nick-count { font-size: 12px; color: #6b7280; }
+  .rank-open-btn { padding: 10px 32px; font-size: 15px; margin-top: -8px; }
+  #ranking-screen {
+    display: none; height: 100vh;
+    align-items: center; justify-content: center;
+  }
+  #ranking-card {
+    width: min(720px, 92vw); max-height: 92vh;
+    background: #12122a; border: 1px solid #2d2d5e; border-radius: 16px;
+    padding: 20px 28px; display: flex; flex-direction: column; gap: 12px;
+    box-shadow: 0 0 50px rgba(124,58,237,0.2);
+  }
+  .rank-head { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
+  .rank-head .btn-reset { justify-self: start; }
+  .rank-title { font-size: 26px; font-weight: 800; color: #fbbf24; letter-spacing: 2px; }
+  .rank-tabs { display: flex; justify-content: center; gap: 10px; }
+  .rank-tabs .btn { padding: 6px 22px; font-size: 14px; }
+  #rank-status { text-align: center; color: #9ca3af; font-size: 14px; min-height: 20px; }
+  #rank-list { display: flex; flex-direction: column; gap: 6px; overflow-y: auto; min-height: 120px; }
+  #rank-me { display: flex; flex-direction: column; }
+  #rank-me:not(:empty) { border-top: 1px dashed #2d2d5e; padding-top: 8px; }
+  #rank-note { text-align: center; font-size: 12px; color: #6b7280; }
+  .rank-row {
+    display: grid; grid-template-columns: 56px 1fr 90px 60px; align-items: center;
+    padding: 8px 12px; background: #0f0f23; border: 1px solid #2d2d5e;
+    border-radius: 8px; font-size: 15px;
+  }
+  .rank-row.mine { border-color: #fbbf24; background: #1c1808; }
+  .rank-row .rk { font-weight: 800; color: #c4b5fd; text-align: center; }
+  .rank-row .nm { color: #e0e0ff; font-weight: 600; }
+  .rank-row .sc { color: #fbbf24; font-weight: 800; text-align: right; }
+  .rank-row .dt { color: #6b7280; font-size: 12px; text-align: right; }
+  .music-btn { white-space: nowrap; }
+  .music-btn.off { opacity: 0.55; }
+  .menu-music-btn { position: absolute; top: 16px; right: 20px; padding: 6px 14px; font-size: 13px; }
+  .nick-btns { display: flex; align-items: center; gap: 10px; margin-top: 4px; }
+  .nick-btns .btn-start { padding: 10px 28px; font-size: 16px; margin-top: 0; }
+  .nick-btns .btn-reset { padding: 11px 18px; font-size: 14px; }
   .winner-buttons {
     display: flex;
     gap: 12px;
@@ -450,7 +512,9 @@
     </div>
   </div>
   <button class="btn-start" onclick="startGame()">게임 시작</button>
-  <div id="version-tag">v2.4</div>
+  <button class="btn rank-open-btn" onclick="openRanking()">🏆 랭킹</button>
+  <div id="version-tag">v3.3</div>
+  <button class="btn music-btn menu-music-btn" onclick="toggleMusic()">🔊 BGM</button>
 </div>
 
 <div id="game-screen">
@@ -475,6 +539,7 @@
       </span>
     </div>
     <div id="header-right">
+      <button class="btn-reset music-btn" onclick="toggleMusic()">🔊 BGM</button>
       <div id="best-score-wrap">
         <span class="score-label">최고 점수</span>
         <span id="best-score-display" class="best-score-value">-</span>
@@ -545,6 +610,44 @@
     <div class="turn-start-player" id="turn-start-player">PLAYER 1 차례</div>
     <div class="turn-start-msg">자! 시작합니다</div>
     <div class="turn-start-countdown" id="turn-start-countdown">3</div>
+  </div>
+</div>
+
+<div id="ranking-screen">
+  <div id="ranking-card">
+    <div class="rank-head">
+      <button class="btn-reset" onclick="closeRanking()">← 메뉴</button>
+      <div class="rank-title">🏆 랭킹</div>
+      <div></div>
+    </div>
+    <div class="rank-tabs">
+      <button class="btn active" data-rmode="single" onclick="selectRankMode(this)">혼자서</button>
+      <button class="btn" data-rmode="duo" onclick="selectRankMode(this)">둘이서</button>
+    </div>
+    <div class="rank-tabs">
+      <button class="btn active" data-rdiff="easy" onclick="selectRankDiff(this)">쉬움</button>
+      <button class="btn" data-rdiff="normal" onclick="selectRankDiff(this)">보통</button>
+      <button class="btn" data-rdiff="hard" onclick="selectRankDiff(this)">어려움</button>
+    </div>
+    <div id="rank-status"></div>
+    <div id="rank-list"></div>
+    <div id="rank-me"></div>
+    <div id="rank-note"></div>
+  </div>
+</div>
+
+<div id="nick-modal-overlay">
+  <div id="nick-modal">
+    <div class="winner-emoji">🏆</div>
+    <div class="nick-title">신기록 달성!</div>
+    <div class="nick-score" id="nick-score"></div>
+    <div class="nick-sub">닉네임을 입력하세요 (한글 3자 / 영문 6자)<br>건너뛰면 과일 이름+숫자로 정해져요<br>기록은 닉네임과 함께 랭킹 서버에 등록돼요</div>
+    <input id="nick-input" type="text" autocomplete="off" spellcheck="false" placeholder="닉네임">
+    <div id="nick-count">0 / 6</div>
+    <div class="nick-btns">
+      <button class="btn-start" onclick="submitNickname()">등록</button>
+      <button class="btn-reset" onclick="skipNickname()">건너뛰기</button>
+    </div>
   </div>
 </div>
 
@@ -789,6 +892,314 @@ function stopBgm() {
 }
 initBgm();
 
+// ==RANKING-START==
+// ── 서버 연동 / 랭킹 ───────────────────────────────────────
+// 서버(server.js)가 이 HTML 을 같은 주소에서 제공하면 빈 문자열('')이면 됩니다.
+// 서버를 다른 주소에 두었다면 아래 주소를 바꾸거나, 페이지 로드 전에 window.MAZE_API_BASE 를 지정하세요.
+// 예) 'https://my-server.example.com'
+const API_BASE = (typeof window.MAZE_API_BASE === 'string')
+  ? window.MAZE_API_BASE
+  : ((location.protocol === 'http:' || location.protocol === 'https:') ? '' : 'http://localhost:3000');
+
+let pendingSubmit = null;
+let _playerIdMem = null;
+function getPlayerId() {
+  if (_playerIdMem) return _playerIdMem;
+  let id = null;
+  try { id = localStorage.getItem('maze_player_id'); } catch (e) {}
+  if (!id) {
+    id = 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+    try { localStorage.setItem('maze_player_id', id); } catch (e) {}
+  }
+  _playerIdMem = id;
+  return id;
+}
+
+async function apiFetch(path, options) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 6000);
+  try {
+    const res = await fetch(API_BASE + path, Object.assign({ signal: ctrl.signal }, options));
+    const data = await res.json();
+    if (!res.ok) {
+      const err = new Error(data.error || ('HTTP ' + res.status));
+      // 요청 자체가 잘못된 경우(400대, 429 제외)는 다시 보내도 소용없음
+      err.permanent = res.status >= 400 && res.status < 500 && res.status !== 429 && res.status !== 404;
+      throw err;
+    }
+    return data;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// 서버에 연결되지 않을 때를 대비한 전송 대기열 (다음에 접속하면 자동 재전송)
+const SUBMIT_QUEUE_KEY = 'maze_submit_queue';
+function loadQueue() {
+  try { return JSON.parse(localStorage.getItem(SUBMIT_QUEUE_KEY) || '[]'); }
+  catch (e) { return []; }
+}
+function saveQueue(q) {
+  try { localStorage.setItem(SUBMIT_QUEUE_KEY, JSON.stringify(q.slice(-20))); } catch (e) {}
+}
+function postScore(entry) {
+  return apiFetch('/api/rankings', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(entry)
+  });
+}
+async function submitScore(entry) {
+  entry.playerId = getPlayerId();
+  try {
+    await postScore(entry);
+    flushQueue();
+  } catch (e) {
+    if (!e.permanent) saveQueue(loadQueue().concat([entry]));
+  }
+}
+let flushing = false;
+async function flushQueue() {
+  if (flushing) return;
+  const q = loadQueue();
+  if (!q.length) return;
+  flushing = true;
+  saveQueue([]);
+  const rest = [];
+  try {
+    for (let i = 0; i < q.length; i++) {
+      try { await postScore(q[i]); }
+      catch (e) {
+        if (e.permanent) continue;
+        rest.push(...q.slice(i)); // 서버가 안 되면 나머지는 다음에 다시 시도
+        break;
+      }
+    }
+  } finally {
+    saveQueue(loadQueue().concat(rest));
+    flushing = false;
+  }
+}
+
+// ── 랭킹 화면 ────────────────────────────────────────────
+let rankMode = 'single', rankDiff = 'easy', rankReq = 0;
+
+function openRanking() {
+  document.getElementById('menu-screen').style.display = 'none';
+  document.getElementById('ranking-screen').style.display = 'flex';
+  flushQueue();
+  loadRanking();
+}
+function closeRanking() {
+  rankReq++; // 진행 중인 요청 결과는 무시
+  document.getElementById('ranking-screen').style.display = 'none';
+  document.getElementById('menu-screen').style.display = 'flex';
+}
+function selectRankMode(el) {
+  document.querySelectorAll('[data-rmode]').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  rankMode = el.dataset.rmode;
+  loadRanking();
+}
+function selectRankDiff(el) {
+  document.querySelectorAll('[data-rdiff]').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  rankDiff = el.dataset.rdiff;
+  loadRanking();
+}
+
+function fmtRankDate(iso) {
+  const d = new Date(iso);
+  return isNaN(d) ? '' : (d.getMonth() + 1) + '.' + d.getDate();
+}
+function makeRankRow(rank, name, score, at, mine) {
+  const medals = ['🥇', '🥈', '🥉'];
+  const row = document.createElement('div');
+  row.className = 'rank-row' + (mine ? ' mine' : '');
+  const cells = [
+    ['rk', typeof rank === 'number' ? (rank <= 3 ? medals[rank - 1] : String(rank)) : '-'],
+    ['nm', name + (mine ? ' (나)' : '')],
+    ['sc', score + '점'],
+    ['dt', at ? fmtRankDate(at) : '']
+  ];
+  cells.forEach(([cls, text]) => {
+    const c = document.createElement('div');
+    c.className = cls;
+    c.textContent = text;   // textContent 사용 → 닉네임에 HTML 이 들어 있어도 안전
+    row.appendChild(c);
+  });
+  return row;
+}
+function renderRanking(data) {
+  const list = document.getElementById('rank-list');
+  const status = document.getElementById('rank-status');
+  const meBox = document.getElementById('rank-me');
+  list.textContent = '';
+  meBox.textContent = '';
+  document.getElementById('rank-note').textContent = '';
+  if (!data.entries.length) {
+    status.textContent = '아직 기록이 없어요. 첫 번째 주인공이 되어 보세요!';
+    return;
+  }
+  status.textContent = '총 ' + data.total + '명 참여';
+  data.entries.forEach(e => list.appendChild(makeRankRow(e.rank, e.name, e.score, e.at, e.mine)));
+  if (data.me && !data.entries.some(e => e.mine)) {
+    meBox.appendChild(makeRankRow(data.me.rank, data.me.name, data.me.score, null, true));
+  }
+}
+function renderRankingOffline() {
+  const list = document.getElementById('rank-list');
+  document.getElementById('rank-status').textContent = '서버에 연결할 수 없어요';
+  document.getElementById('rank-me').textContent = '';
+  list.textContent = '';
+  document.getElementById('rank-note').textContent =
+    '서버가 켜져 있는지 확인해 주세요. 지금은 이 기기에 저장된 내 기록만 보여요.';
+  const key = 'maze_best_' + rankDiff + '_' + rankMode;
+  let best = 0, name = '';
+  try {
+    best = parseInt(localStorage.getItem(key)) || 0;
+    name = localStorage.getItem(key + '_name') || '';
+  } catch (e) {}
+  if (best > 0) list.appendChild(makeRankRow(null, name || '내 기록', best, null, true));
+}
+async function loadRanking() {
+  const my = ++rankReq;
+  document.getElementById('rank-status').textContent = '불러오는 중...';
+  document.getElementById('rank-list').textContent = '';
+  document.getElementById('rank-me').textContent = '';
+  document.getElementById('rank-note').textContent = '';
+  try {
+    const data = await apiFetch('/api/rankings?difficulty=' + rankDiff + '&mode=' + rankMode +
+      '&limit=10&playerId=' + encodeURIComponent(getPlayerId()));
+    if (my !== rankReq) return;
+    renderRanking(data);
+  } catch (e) {
+    if (my !== rankReq) return;
+    renderRankingOffline();
+  }
+}
+setTimeout(flushQueue, 1500); // 접속하자마자 못 보낸 기록이 있으면 재전송
+// ==RANKING-END==
+
+// ==MUSIC-START==
+// ── 배경음악: Web Audio로 직접 만든 조용한 퍼즐 분위기 음악 ──
+// bgm.mp3 가 같은 폴더에 있으면 그 파일을 우선 사용하고, 없으면 아래 생성 음악을 재생
+let musicOn = true;
+try { musicOn = localStorage.getItem('maze_music') !== 'off'; } catch (e) {}
+let genMusic = null;
+
+const MUSIC_BEAT = 0.85;                       // 느린 템포(약 70 BPM)
+const MUSIC_BAR  = MUSIC_BEAT * 4;
+const MUSIC_CHORDS = [                         // C → Am → F → G 진행
+  { root: 130.81, pad: [196.00, 246.94, 329.63] },
+  { root: 110.00, pad: [164.81, 196.00, 261.63] },
+  { root:  87.31, pad: [174.61, 220.00, 329.63] },
+  { root:  98.00, pad: [146.83, 196.00, 246.94] }
+];
+const MUSIC_MELODY = [392.00, 440.00, 523.25, 587.33, 659.25, 783.99, 880.00]; // 펜타토닉
+
+function musicTone(s, type, freq, start, dur, gain, attack) {
+  const ctx = s.ctx;
+  const osc = ctx.createOscillator();
+  const g   = ctx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, start);
+  g.gain.setValueAtTime(0.0001, start);
+  g.gain.linearRampToValueAtTime(gain, start + attack);
+  g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+  osc.connect(g); g.connect(s.bus);
+  osc.start(start); osc.stop(start + dur + 0.05);
+}
+
+function scheduleMusicBar(s, t0) {
+  const ch = MUSIC_CHORDS[s.bar % MUSIC_CHORDS.length];
+  musicTone(s, 'sine', ch.root, t0, MUSIC_BAR + 0.4, 0.05, 0.6);                       // 베이스
+  ch.pad.forEach((f, i) => musicTone(s, 'sine', f, t0 + i * 0.05, MUSIC_BAR + 0.8, 0.03, 1.0)); // 패드
+  // 오르골 같은 멜로디: 8분음표 자리마다 가끔씩만 연주
+  for (let b = 0; b < 8; b++) {
+    if (Math.random() < (b % 2 === 0 ? 0.5 : 0.22)) {
+      s.mel = Math.max(0, Math.min(MUSIC_MELODY.length - 1, s.mel + Math.floor(Math.random() * 5) - 2));
+      const f = MUSIC_MELODY[s.mel];
+      const t = t0 + b * (MUSIC_BEAT / 2);
+      musicTone(s, 'sine', f,     t, 1.8, 0.05,  0.01);
+      musicTone(s, 'sine', f * 2, t, 0.9, 0.012, 0.01);
+    }
+  }
+}
+
+function scheduleMusic(s) {
+  if (!s.active) return;
+  while (s.next < s.ctx.currentTime + 3) {
+    scheduleMusicBar(s, s.next);
+    s.next += MUSIC_BAR;
+    s.bar++;
+  }
+}
+
+function startGenMusic() {
+  const ctx = getAudioCtx();
+  if (!ctx || genMusic) return;
+  if (ctx.state === 'suspended') ctx.resume();
+  const s = { ctx, active: true, bar: 0, mel: 2, next: ctx.currentTime + 0.3 };
+  const master = ctx.createGain();
+  master.gain.setValueAtTime(0.0001, ctx.currentTime);
+  master.gain.linearRampToValueAtTime(0.55, ctx.currentTime + 2);
+  const bus = ctx.createGain();
+  const lp  = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2400;
+  const delay = ctx.createDelay(2.0);   delay.delayTime.value = 0.64;
+  const fb  = ctx.createGain(); fb.gain.value  = 0.35;
+  const wet = ctx.createGain(); wet.gain.value = 0.3;
+  bus.connect(lp); lp.connect(master);
+  lp.connect(delay); delay.connect(fb); fb.connect(delay); delay.connect(wet); wet.connect(master);
+  master.connect(ctx.destination);
+  s.bus = bus; s.master = master;
+  s.timer = setInterval(() => scheduleMusic(s), 500);
+  genMusic = s;
+  scheduleMusic(s);
+}
+
+function stopGenMusic() {
+  const s = genMusic;
+  if (!s) return;
+  genMusic = null;
+  s.active = false;
+  clearInterval(s.timer);
+  const t = s.ctx.currentTime;
+  try {
+    s.master.gain.cancelScheduledValues(t);
+    s.master.gain.setValueAtTime(Math.max(0.0001, s.master.gain.value), t);
+    s.master.gain.linearRampToValueAtTime(0.0001, t + 0.6);
+  } catch (e) {}
+  setTimeout(() => { try { s.master.disconnect(); } catch (e) {} }, 800);
+}
+
+function startMusic() {
+  if (!musicOn) return;
+  if (bgmAudio && bgmReady) playBgm(); else startGenMusic();
+}
+function stopMusic() { stopBgm(); stopGenMusic(); }
+
+function updateMusicButtons() {
+  document.querySelectorAll('.music-btn').forEach(b => {
+    b.textContent = musicOn ? '🔊 BGM' : '🔇 BGM';
+    b.classList.toggle('off', !musicOn);
+    b.title = musicOn ? '배경음악 끄기' : '배경음악 켜기';
+  });
+}
+function toggleMusic() {
+  musicOn = !musicOn;
+  try { localStorage.setItem('maze_music', musicOn ? 'on' : 'off'); } catch (e) {}
+  updateMusicButtons();
+  if (musicOn) { getAudioCtx(); startMusic(); } else { stopMusic(); }
+}
+// 탭이 가려지면 소리를 잠시 멈추고, 돌아오면 이어서 재생
+document.addEventListener('visibilitychange', () => {
+  if (!audioCtx) return;
+  try { document.hidden ? audioCtx.suspend() : audioCtx.resume(); } catch (e) {}
+});
+updateMusicButtons();
+// ==MUSIC-END==
+
 // ── 전역 상태 ──────────────────────────────────────────────
 let difficulty = 'easy';
 let gameMode   = 'single';
@@ -822,15 +1233,93 @@ function saveBestScore(score) {
     const prev = loadBestScore();
     if (score > prev) {
       localStorage.setItem(bestScoreKey(), score);
+      localStorage.removeItem(bestScoreKey() + '_name'); // 새 기록자 닉네임 입력 전까지 비움
       return true; // 신기록
     }
   } catch (e) {}
   return false;
 }
+function loadBestName() {
+  try { return localStorage.getItem(bestScoreKey() + '_name') || ''; }
+  catch (e) { return ''; }
+}
 function updateBestScoreDisplay() {
   const best = loadBestScore();
-  document.getElementById('best-score-display').textContent = best > 0 ? best + '점' : '-';
+  const name = loadBestName();
+  document.getElementById('best-score-display').textContent =
+    best > 0 ? best + '점' + (name ? ' · ' + name : '') : '-';
 }
+
+// ── 닉네임 입력 (한글 3자 = 영문 6자: 한글 2, 영문 1로 계산) ──
+const NICK_MAX_WEIGHT = 6;
+let pendingNickKey = null;
+function charWeight(ch) { return /[^\x00-\x7F]/.test(ch) ? 2 : 1; }
+function nickWeight(str) {
+  let w = 0;
+  for (const ch of Array.from(str)) w += charWeight(ch);
+  return w;
+}
+function trimNick(str) {
+  let out = '', w = 0;
+  for (const ch of Array.from(str)) {
+    const cw = charWeight(ch);
+    if (w + cw > NICK_MAX_WEIGHT) break;
+    out += ch; w += cw;
+  }
+  return out;
+}
+function updateNickCount() {
+  const input = document.getElementById('nick-input');
+  document.getElementById('nick-count').textContent = Math.min(nickWeight(input.value), NICK_MAX_WEIGHT) + ' / ' + NICK_MAX_WEIGHT;
+}
+function askNickname(score, who) {
+  pendingNickKey = bestScoreKey();
+  pendingSubmit = { difficulty, mode: gameMode, score }; // 닉네임이 정해지면 서버에 전송
+  document.getElementById('nick-score').textContent = (who ? who + ' · ' : '') + score + '점';
+  const input = document.getElementById('nick-input');
+  input.value = '';
+  updateNickCount();
+  document.getElementById('nick-modal-overlay').classList.add('show');
+  setTimeout(() => input.focus(), 50);
+}
+// 건너뛰기용 자동 닉네임: 과일 이름 + 숫자 (6칸 제한 안에 들어오도록 2글자 이하 과일만 사용)
+const FRUIT_NAMES = ['사과','포도','딸기','수박','참외','레몬','망고','자두','살구','앵두','체리','키위','유자','대추','귤','배','감'];
+function randomFruitName() {
+  const f = FRUIT_NAMES[Math.floor(Math.random() * FRUIT_NAMES.length)];
+  const n = 1 + Math.floor(Math.random() * 99);
+  return trimNick(f + n);
+}
+function saveNickname(name) {
+  try { if (pendingNickKey) localStorage.setItem(pendingNickKey + '_name', name); } catch (e) {}
+  pendingNickKey = null;
+  document.getElementById('nick-modal-overlay').classList.remove('show');
+  updateBestScoreDisplay();
+  if (pendingSubmit) {
+    submitScore({ difficulty: pendingSubmit.difficulty, mode: pendingSubmit.mode, name, score: pendingSubmit.score });
+    pendingSubmit = null;
+  }
+}
+function submitNickname() {
+  const input = document.getElementById('nick-input');
+  saveNickname(trimNick(input.value.trim()) || randomFruitName());
+}
+function skipNickname() {
+  saveNickname(randomFruitName());
+}
+(function initNickInput() {
+  const input = document.getElementById('nick-input');
+  input.addEventListener('input', (e) => {
+    if (!e.isComposing) input.value = trimNick(input.value);
+    updateNickCount();
+  });
+  input.addEventListener('compositionend', () => {
+    input.value = trimNick(input.value);
+    updateNickCount();
+  });
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.isComposing) submitNickname();
+  });
+})();
 
 // ── 메뉴 선택 ──────────────────────────────────────────────
 function selectDiff(el) {
@@ -852,7 +1341,6 @@ function goMenu() {
   for (const k in games) delete games[k];
   document.getElementById('menu-screen').style.display = 'flex';
   document.getElementById('game-screen').style.display  = 'none';
-  stopBgm();
 }
 
 // ── 타이머 (카운트다운) ──────────────────────────────────
@@ -952,7 +1440,11 @@ function showWinnerResult() {
   // 둘이서 모드: 승자(또는 무승부 시 더 높은 쪽) 최종점수를 최고점수로 저장
   const bestTotal = Math.max(total1, total2);
   const isNewRecord = saveBestScore(bestTotal);
-  if (isNewRecord) updateBestScoreDisplay();
+  if (isNewRecord) {
+    updateBestScoreDisplay();
+    const recordHolder = total1 >= total2 ? 1 : 2;
+    setTimeout(() => askNickname(bestTotal, 'PLAYER ' + recordHolder), 2000);
+  }
 
   const recordTag = isNewRecord ? '  🏆 신기록!' : '';
   document.getElementById('winner-title').textContent = winnerText + recordTag;
@@ -1052,7 +1544,7 @@ function startGame() {
 
   // 사용자 클릭(게임 시작 버튼) 직후이므로 오디오 자동재생 정책을 통과할 수 있음
   getAudioCtx();
-  playBgm();
+  startMusic();
 
   const diffNames = { easy:'쉬움', normal:'보통', hard:'어려움' };
   const modeNames = { single:'혼자서', duo:'둘이서' };
@@ -1187,10 +1679,10 @@ function placeDots(items, cols, rows) {
 
 // ── 아이템 배치: 사탕(10점), 초코(15점), 빵(20점) ─────────
 const ITEM_TYPES = {
-  candy:  { emoji: '🍬', score: 10 },
-  choco:  { emoji: '🍫', score: 15 },
-  bread:  { emoji: '🍞', score: 20 },
-  clock:  { emoji: '⏰', score: 0, timeBonus: 5 }  // 시간 +5초
+  candy:  { emoji: '🍬', score: 10, happy: false },  // 낮은 점수 - 표정 변화 없음
+  choco:  { emoji: '🍫', score: 15, happy: true  },
+  bread:  { emoji: '🍞', score: 20, happy: true  },
+  clock:  { emoji: '⏰', score: 0,  happy: true,  timeBonus: 5 }
 };
 
 function placeItems(maze, cols, rows) {
@@ -1247,6 +1739,10 @@ function generateMaze(cols, rows) {
     { dr:1,  dc:0, wall:'bottom', opp:'top'    },
     { dr:0, dc:-1, wall:'left',   opp:'right'  },
   ];
+  const gr = rows - 1, gc = cols - 1;
+
+  // 1) 도착점을 제외한 모든 셀을 DFS로 연결 (모든 길·아이템에 도달 가능)
+  grid[gr][gc].visited = true; // 도착점은 통로 생성에서 제외
   const stack = [grid[0][0]];
   grid[0][0].visited = true;
   while (stack.length) {
@@ -1265,46 +1761,55 @@ function generateMaze(cols, rows) {
     stack.push(cell);
   }
 
-  // ── 도착점(우하단)을 막다른 길로 보장 ──────────────────
-  // 도착점에 열린 통로가 2개 이상이면 1개만 남기고 나머지는 벽으로 막음
-  const goal = grid[rows-1][cols-1];
-  const openDirs = dirs.filter(d => {
-    const nr = rows-1+d.dr, nc = cols-1+d.dc;
-    return nr>=0 && nr<rows && nc>=0 && nc<cols && !goal.walls[d.wall];
-  });
+  // 2) 도착점은 이웃 한 칸과만 연결 → 막다른 길(도착점을 지나야만 갈 수 있는 곳이 없음)
+  const goalNbrs = dirs
+    .map(d => ({ d, nr: gr + d.dr, nc: gc + d.dc }))
+    .filter(n => n.nr >= 0 && n.nr < rows && n.nc >= 0 && n.nc < cols);
+  const link = goalNbrs[Math.floor(Math.random() * goalNbrs.length)];
+  grid[gr][gc].walls[link.d.wall] = false;
+  grid[link.nr][link.nc].walls[link.d.opp] = false;
 
-  if (openDirs.length >= 2) {
-    // BFS로 출발(0,0)에서 도착점까지 거리를 계산하고
-    // 도착점으로 오는 경로 방향(마지막 한 칸)만 남기고 나머지 닫기
-    const dist = Array.from({ length: rows }, () => new Array(cols).fill(-1));
+  // 3) 20% 확률로 갈래길 추가: S→E 경로 위 두 셀 사이의 벽 하나를 열어 우회로 생성
+  if (Math.random() < 0.20) {
     const prev = Array.from({ length: rows }, () => new Array(cols).fill(null));
-    dist[0][0] = 0;
-    const queue = [{ r:0, c:0 }];
-    while (queue.length) {
-      const cur = queue.shift();
-      if (cur.r === rows-1 && cur.c === cols-1) break;
+    const seen = Array.from({ length: rows }, () => new Array(cols).fill(false));
+    seen[0][0] = true;
+    const q = [{ r: 0, c: 0 }];
+    while (q.length) {
+      const cur = q.shift();
+      if (cur.r === gr && cur.c === gc) break;
       for (const d of dirs) {
-        const nr = cur.r+d.dr, nc = cur.c+d.dc;
-        if (nr<0||nr>=rows||nc<0||nc>=cols) continue;
-        if (dist[nr][nc] !== -1) continue;
-        if (grid[cur.r][cur.c].walls[d.wall]) continue;
-        dist[nr][nc] = dist[cur.r][cur.c]+1;
-        prev[nr][nc] = { r:cur.r, c:cur.c };
-        queue.push({ r:nr, c:nc });
+        const nr = cur.r + d.dr, nc = cur.c + d.dc;
+        if (nr < 0 || nr >= rows || nc < 0 || nc >= cols) continue;
+        if (seen[nr][nc] || grid[cur.r][cur.c].walls[d.wall]) continue;
+        seen[nr][nc] = true;
+        prev[nr][nc] = { r: cur.r, c: cur.c };
+        q.push({ r: nr, c: nc });
       }
     }
-    // 도착점 직전 셀 찾기 → 해당 방향만 열어두고 나머지 닫기
-    const beforeGoal = prev[rows-1][cols-1];
-    if (beforeGoal) {
-      for (const d of openDirs) {
-        const nr = rows-1+d.dr, nc = cols-1+d.dc;
-        const isPath = (beforeGoal.r === nr && beforeGoal.c === nc);
-        if (!isPath) {
-          // 이 방향 벽 닫기
-          goal.walls[d.wall] = true;
-          grid[nr][nc].walls[d.opp] = true;
-        }
+    const onPath = new Set();
+    let node = { r: gr, c: gc };
+    while (node) {
+      onPath.add(node.r + ',' + node.c);
+      node = prev[node.r][node.c];
+    }
+    const cands = [];
+    for (const key of onPath) {
+      const [r, c] = key.split(',').map(Number);
+      if (r === gr && c === gc) continue;            // 도착점은 막다른 길 유지
+      for (const d of dirs) {
+        const nr = r + d.dr, nc = c + d.dc;
+        if (nr < 0 || nr >= rows || nc < 0 || nc >= cols) continue;
+        if (nr === gr && nc === gc) continue;
+        if (!grid[r][c].walls[d.wall]) continue;
+        if (!onPath.has(nr + ',' + nc)) continue;
+        cands.push({ r, c, d, nr, nc });
       }
+    }
+    if (cands.length) {
+      const pk = cands[Math.floor(Math.random() * cands.length)];
+      grid[pk.r][pk.c].walls[pk.d.wall] = false;
+      grid[pk.nr][pk.nc].walls[pk.d.opp] = false;
     }
   }
 
@@ -1442,6 +1947,7 @@ function drawCharacterFace(ctx, x, y, size, happy) {
 
 // ── 경로 그리기 (오프스크린 캐시 활용으로 빠른 렌더링) ────
 function redrawPath(g) {
+  if (games[g.canvas.id] !== g) return; // 이미 끝난 예전 게임은 그리지 않음
   // 미로 캐시가 없으면 생성
   if (!g.mazeCache) {
     g.mazeCache = document.createElement('canvas');
@@ -1564,11 +2070,13 @@ function processMove(g, clientX, clientY) {
       updateScoreDisplay(g);
       playEatSound(item.type);
       spawnItemPopup(g, cell, item.type);
-      invalidateMazeCache(g); // 아이템 사라진 미로를 다시 캐싱
-      // 0.5초간 기쁜 표정으로 전환
-      g.happyUntil = Date.now() + 500;
-      clearTimeout(g.happyTimer);
-      g.happyTimer = setTimeout(() => { redrawPath(g); }, 500);
+      invalidateMazeCache(g);
+      // happy 플래그가 true인 아이템만 0.5초간 기쁜 표정으로 전환
+      if (info.happy) {
+        g.happyUntil = Date.now() + 500;
+        clearTimeout(g.happyTimer);
+        g.happyTimer = setTimeout(() => { redrawPath(g); }, 500);
+      }
     }
   }
 
@@ -1593,6 +2101,7 @@ function processMove(g, clientX, clientY) {
       const prevBest   = loadBestScore(); // 저장 전에 반드시 먼저 읽기
       if (finalScore > prevBest) {
         localStorage.setItem(bestScoreKey(), finalScore); // 직접 저장
+        localStorage.removeItem(bestScoreKey() + '_name');
         isNewRecord = true;
         updateBestScoreDisplay();
       }
@@ -1607,6 +2116,7 @@ function processMove(g, clientX, clientY) {
       if (isNewRecord) {
         launchConfetti(g.canvas.parentElement);
         playClearSound();
+        if (gameMode === 'single') setTimeout(() => askNickname(finalScore), 1500);
       }
 
       if (gameMode === 'duo') {
@@ -1685,46 +2195,53 @@ function isMyTurn(g) {
 // → resize 이벤트를 전혀 사용하지 않으므로 미로 재생성 없음
 function attachCanvasEvents(g) {
   const canvas = g.canvas;
+  // 캔버스는 게임을 다시 시작해도 같은 요소를 재사용하므로 이벤트는 캔버스당 한 번만 연결한다.
+  // (예전 게임의 리스너가 남아 이전 미로를 다시 그리던 버그 방지)
+  if (canvas._eventsBound) return;
+  canvas._eventsBound = true;
 
-  // 마우스 다운 — 출발(0,0) 또는 현재 경로 끝점에서 이어서 시작
-  canvas.addEventListener('mousedown', (e) => {
-    if (g.solved || !isMyTurn(g) || !gameRunning) return;
-    e.preventDefault();
-    const cell = clientToCell(g, e.clientX, e.clientY);
+  // 항상 "현재 진행 중인 게임"을 찾아서 사용
+  const cur = () => games[canvas.id];
+
+  function startDrawAt(g, clientX, clientY) {
+    const cell = clientToCell(g, clientX, clientY);
     const tail = g.path.length > 0 ? g.path[g.path.length - 1] : null;
     if (cell.r === 0 && cell.c === 0) {
       g.drawing = true;
       g.path    = [{ r:0, c:0 }];
       redrawPath(g);
     } else if (tail && cell.r === tail.r && cell.c === tail.c) {
-      g.drawing = true;
+      g.drawing = true; // 경로 끝점에서 이어서 시작
     }
+  }
+
+  canvas.addEventListener('mousedown', (e) => {
+    const g = cur();
+    if (!g || g.solved || !isMyTurn(g) || !gameRunning) return;
+    e.preventDefault();
+    startDrawAt(g, e.clientX, e.clientY);
   });
 
-  // 터치
   canvas.addEventListener('touchstart', (e) => {
-    if (g.solved || !isMyTurn(g) || !gameRunning) return;
+    const g = cur();
+    if (!g || g.solved || !isMyTurn(g) || !gameRunning) return;
     e.preventDefault();
-    const t    = e.touches[0];
-    const cell = clientToCell(g, t.clientX, t.clientY);
-    const tail = g.path.length > 0 ? g.path[g.path.length - 1] : null;
-    if (cell.r === 0 && cell.c === 0) {
-      g.drawing = true;
-      g.path    = [{ r:0, c:0 }];
-      redrawPath(g);
-    } else if (tail && cell.r === tail.r && cell.c === tail.c) {
-      g.drawing = true;
-    }
+    const t = e.touches[0];
+    startDrawAt(g, t.clientX, t.clientY);
   }, { passive: false });
 
   canvas.addEventListener('touchmove', (e) => {
-    if (!isMyTurn(g) || !gameRunning) return;
+    const g = cur();
+    if (!g || !isMyTurn(g) || !gameRunning) return;
     e.preventDefault();
     const t = e.touches[0];
     processMove(g, t.clientX, t.clientY);
   }, { passive: false });
 
-  canvas.addEventListener('touchend', () => { g.drawing = false; });
+  canvas.addEventListener('touchend', () => {
+    const g = cur();
+    if (g) g.drawing = false;
+  });
 }
 
 // ── document 레벨 마우스 이벤트 (드래그가 캔버스 밖으로 나가도 처리) ──
